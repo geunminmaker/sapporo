@@ -1,0 +1,57 @@
+/* 시작: 초대 링크 처리, 실시간 갱신, 오프라인 저장 */
+'use strict';
+const APP_VER = 'v2.0 · 2026-11-30';
+
+/* 주소 뒤 #k=초대코드 / #s=공유 데이터 처리 (주소창에서는 바로 지워요) */
+async function handleHash() {
+  const h = location.hash;
+  let m;
+  if ((m = /^#k(?:ey)?=(.+)$/.exec(h))) { history.replaceState(null, '', location.pathname + location.search + '#ai'); await aiConnect(decodeURIComponent(m[1])); }
+  else if ((m = /^#s=(.+)$/.exec(h))) {
+    history.replaceState(null, '', location.pathname + location.search + '#home');
+    try {
+      const o = JSON.parse(b64d(m[1]));
+      const n = Object.keys(o.edits || {}).length + Object.values(o.added || {}).reduce((a, x) => a + x.length, 0), ex = (o.exp || []).length;
+      openSheet('<h2>받은 변경 내용을 합칠까요?</h2><p class="desc">일정 수정 ' + n + '개, 지출 ' + ex + '건, 메모·체크·찜이 이 휴대폰에 합쳐져요. 내 기록은 지워지지 않아요.</p><div class="row wide"><button class="btn pri" id="mergeYes">합치기</button><button class="btn" data-close>취소</button></div>');
+      $('#mergeYes').onclick = () => { mergeState(o); closeSheet(); rerender(); toast('합쳤어요'); };
+    } catch (e) { toast('공유 링크를 읽지 못했어요'); }
+  }
+}
+
+function tickTop() {
+  $('#topClock').textContent = fmt(jstMin());
+  $('#topWx').innerHTML = wx.now ? WXI(wx.now.weather_code) + ' <b>' + Math.round(wx.now.temperature_2m) + '°</b>' : '';
+}
+const idle = () => $('#sheet').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+let lastMin = -1;
+function tick() {
+  tickTop();
+  const m = jstMin(); if (m === lastMin) return; lastMin = m;
+  if (tripPhase() === 'during' && idle() && (route.v === 'home' || route.v === 'plan')) rerender();
+}
+async function refreshLive(force) {
+  await Promise.all([loadWeather(force), loadRate(), locPull()]);
+  tickTop();
+  if (idle() && route.v !== 'map') rerender();
+}
+
+(async function init() {
+  ['home', 'plan', 'map', 'ai', 'more'].forEach(k => { $('#ti-' + k).innerHTML = svg(k); });
+  applyUi();
+  if (PREVIEW) { const b = $('#pvBar'); b.hidden = false; b.innerHTML = '미리 보기 중 · ' + esc(PREVIEW.raw.replace('T', ' ')) + ' <button id="pvOff">끄기</button>'; }
+  // 저장해 둔 날씨를 먼저 보여 주고, 뒤에서 새로 받아요
+  Object.keys(AREAS).forEach(k => { const j = cache.get('wx.' + k); if (j) ingestWeather(k, j); });
+  const age = cache.age('wx.sapporo'); if (age != null) wx.at = Date.now() - age;
+  window.addEventListener('hashchange', () => { if (/^#(k|key|s)=/.test(location.hash)) handleHash(); else renderRoute(); });
+  if (/^#(k|key|s)=/.test(location.hash)) await handleHash();
+  renderRoute(); tickTop();
+  refreshLive();
+  setInterval(tick, 15e3);
+  setInterval(() => refreshLive(), 15 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); locPush(true); locPull(true).then(() => { if (idle() && route.v === 'home') rerender(); }); if ((cache.age('wx.sapporo') || 1e12) > 10 * 60e3) refreshLive(); } });
+  window.addEventListener('online', () => refreshLive(true));
+  geo.subs.push(() => { if (idle() && route.v === 'home') rerender(); });
+  setInterval(() => { if (!document.hidden) { locPush(); if (route.v === 'home') locPull().then(() => { if (idle() && route.v === 'home') rerender(); }); } }, 60e3);
+  if (S.ui.geo && navigator.permissions) { try { const p = await navigator.permissions.query({ name: 'geolocation' }); if (p.state === 'granted') geoStart(); else if (locOn()) geoStart(); } catch (e) {} }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

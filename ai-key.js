@@ -1,0 +1,2 @@
+/* 초대 코드로만 풀리는 암호문이에요 (AES-256-GCM, PBKDF2 60만 회). 키 원문이 아니에요. tools/seal-key.mjs 로 만들어요. */
+window.AI_SEALED = {"v":1,"iter":600000,"salt":"gPnUBikz6M2K/Sj5rfsgnw==","iv":"JlQuKva0sKS33ivB","ct":"/3QmsLc2o8NMSXAJJXc9KKDpxcdff1cu3NRHBPAVV8FRv3XGugEMfdfQfeeMcMiNuE6lnq0bMGfXfTm54w5j75HGw8o+kb5px5YRHOm6M92PYga7ZG/+LhyhReCmu90rTi883hZFpCnAySOuPujYSwR6AjKuM6+WzmrNf9fDgMTn3xwPKk4g1pr/N1WLD8LYgfoz5l2DAIrHGH8QmWJ/cOGY4WfruHIr8bPggszEO8KkJhoe"};

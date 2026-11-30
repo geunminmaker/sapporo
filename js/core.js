@@ -1,0 +1,221 @@
+/* 삿포로 여행 — 공통: 저장, 시간, 일정 데이터 합치기 */
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'sapporo.v1';
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const TYPES = {
+  flight: { k: '항공', c: '#4f5bd5', i: '✈️' }, train: { k: 'JR 열차', c: '#0a8f5b', i: '🚆' }, subway: { k: '지하철', c: '#0a8f5b', i: '🚇' },
+  tram: { k: '노면전차', c: '#0a8f5b', i: '🚋' }, bus: { k: '버스', c: '#1b7fc4', i: '🚌' }, walk: { k: '도보', c: '#6b7280', i: '🚶' },
+  food: { k: '식사', c: '#d9651f', i: '🍜' }, dessert: { k: '디저트', c: '#cf3f86', i: '🍨' }, sight: { k: '관광', c: '#7447c9', i: '📸' },
+  onsen: { k: '온천', c: '#c2410c', i: '♨️' }, activity: { k: '액티비티', c: '#0e8a8a', i: '🛷' }, hotel: { k: '숙소', c: '#55616d', i: '🏨' },
+  taxi: { k: '택시', c: '#b7791f', i: '🚕' }, shop: { k: '쇼핑', c: '#9a6b12', i: '🛍️' }, etc: { k: '기타', c: '#6b7280', i: '📌' }
+};
+const typeOf = t => TYPES[t] || TYPES.etc;
+const isMove = t => /flight|train|subway|tram|bus|walk|taxi/.test(t);
+
+/* ---------- 저장 (예전 앱과 같은 키를 써서 기록이 그대로 이어져요) ---------- */
+let S = { edits: {}, added: {}, deleted: {}, choice: {}, plan: {}, memo: {}, done: {}, check: {}, exp: [], fav: {}, ui: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+['edits', 'added', 'deleted', 'choice', 'plan', 'memo', 'done', 'check', 'fav', 'ui'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
+if (!Array.isArray(S.exp)) S.exp = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } };
+const cache = {
+  get(k, maxAgeMs) { try { const v = JSON.parse(localStorage.getItem('c.' + k)); if (v && (!maxAgeMs || Date.now() - v.t < maxAgeMs)) return v.d; } catch (e) {} return null; },
+  set(k, d) { try { localStorage.setItem('c.' + k, JSON.stringify({ t: Date.now(), d })); } catch (e) {} },
+  age(k) { try { const v = JSON.parse(localStorage.getItem('c.' + k)); return v ? Date.now() - v.t : null; } catch (e) { return null; } }
+};
+
+/* ---------- 일본 시간. 주소에 ?now=2027-01-24T13:00 을 붙이거나 설정의 '미리 보기'로 여행 중 화면을 볼 수 있어요 ---------- */
+const PREVIEW = (() => {
+  let p = null;
+  try { p = new URLSearchParams(location.search).get('now') || sessionStorage.getItem('preview'); } catch (e) {}
+  if (!p) return null;
+  const t = Date.parse(p.length <= 16 ? p + ':00+09:00' : p);
+  return isNaN(t) ? null : { base: t, at: Date.now(), raw: p };
+})();
+const nowMs = () => PREVIEW ? PREVIEW.base + (Date.now() - PREVIEW.at) : Date.now();
+const jst = () => new Date(nowMs() + 9 * 3600e3);
+const jstDate = () => jst().toISOString().slice(0, 10);
+const jstMin = () => { const d = jst(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const fmt = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const dur = m => { m = Math.max(0, Math.round(m)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분'; };
+const dayOf = iso => DOW[new Date(iso + 'T00:00:00Z').getUTCDay()];
+const md = iso => Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10));
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const yen = v => '¥' + Math.round(v).toLocaleString('ko-KR');
+const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
+const distKm = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+
+/* ---------- 장소·숙소 ---------- */
+const allPlaces = () => (window.PLACES || []).flatMap(g => g.items);
+const placeById = id => allPlaces().find(p => p.id === id) || null;
+const hotel = () => (S.hotel && placeById(S.hotel)) || null;
+
+/* ---------- 일정: 기본 데이터 + 내가 바꾼 것 ---------- */
+const getDay = i => TRIP.days[i];
+function wxDay() { return null; } // live.js 가 채워요
+function planOf(day) {
+  const p = S.plan[day.id] || 'auto';
+  if (p === 'A') return 'A';
+  if (p === 'B' && TRIP.planB && TRIP.planB[day.id]) return 'B';
+  if (TRIP.variants && TRIP.variants[day.id] && TRIP.variants[day.id][p]) return p;
+  const w = wxDay(day);
+  return w && w.storm && TRIP.planB && TRIP.planB[day.id] ? 'B' : 'A';
+}
+function planChoices(day) {
+  const out = [{ k: 'auto', label: '자동' }, { k: 'A', label: '기본' }];
+  if (TRIP.planB && TRIP.planB[day.id]) out.push({ k: 'B', label: '악천후' });
+  const v = TRIP.variants && TRIP.variants[day.id];
+  if (v) Object.keys(v).forEach(k => out.push({ k, label: v[k].label }));
+  return out.length > 2 ? out : [];
+}
+function planInfo(day) {
+  const pl = planOf(day);
+  if (pl === 'B') return Object.assign({ label: '악천후 대체 일정' }, TRIP.planB[day.id]);
+  if (pl !== 'A') return TRIP.variants[day.id][pl];
+  return null;
+}
+function dayItems(day, forcePlan) {
+  const pl = forcePlan || planOf(day);
+  const B = (pl === 'B' && TRIP.planB && TRIP.planB[day.id]) || (TRIP.variants && TRIP.variants[day.id] && TRIP.variants[day.id][pl]);
+  const src = B ? B.items : day.items;
+  const J = window.JA || {}, C = window.COST || {}, H = hotel();
+  const list = src.filter(it => !S.deleted[it.id]).concat(forcePlan ? [] : (S.added[day.id] || [])).map(it => {
+    const e = S.edits[it.id];
+    const o = Object.assign({}, it, e || {});
+    o.edited = !!e; o.dayId = day.id; o.date = day.date;
+    const ci = S.choice[it.id];
+    const op = it.options ? (it.options[ci] || it.options[0]) : null;
+    if (op) {
+      o.optIdx = it.options[ci] ? ci : 0;
+      o.place = op.name; o.note = op.note; o.hours = op.hours || it.hours; o.tel = op.tel; o.check = op.check || it.check;
+      if (op.lat) { o.lat = op.lat; o.lon = op.lon; }
+      if (op.wiki) o.wiki = op.wiki;
+      o.cost = C[it.id + '#' + o.optIdx];
+      o.ja = (e && e.ja) || J[it.id + '#' + o.optIdx] || J[it.id];
+    } else {
+      o.cost = it.cost ?? C[it.id] ?? C[it.from];
+      o.ja = (e && e.ja) || J[it.id] || J[it.from] || it.ja;
+    }
+    if (it.type === 'hotel' && H && !it.mine) { o.place = H.title; o.lat = H.lat; o.lon = H.lon; o.ja = J[H.id] || o.ja; o.sub = H.sub; }
+    return o;
+  });
+  return list.sort((a, b) => toMin(a.time) - toMin(b.time));
+}
+const dayRawItems = day => day.items.concat(((TRIP.planB || {})[day.id] || {}).items || [], ...Object.values((TRIP.variants || {})[day.id] || {}).map(x => x.items));
+function findItem(id) {
+  for (const day of TRIP.days) { const it = dayItems(day).find(x => x.id === id); if (it) return { day, it }; }
+  return null;
+}
+
+/* ---------- 영업 상태 (저장된 영업시간 + 일본 시각으로 계산) ---------- */
+function openState(h, atMin, iso) {
+  if (!h || !h.o || !h.c) return null;
+  const o = toMin(h.o), c = toMin(h.c);
+  const dow = new Date(iso + 'T00:00:00Z').getUTCDay();
+  if (h.off && h.off.includes(dow)) return { open: false, txt: DOW[dow] + '요일 휴무' };
+  const close = c <= o ? c + 1440 : c;
+  const t = atMin < o && close > 1440 ? atMin + 1440 : atMin;
+  if (h.o === '00:00' && h.c === '24:00') return { open: true, txt: '24시간' };
+  if (h.b && (!h.bd || h.bd.includes(dow)) && t >= toMin(h.b[0]) && t < toMin(h.b[1])) return { open: false, txt: '쉬는 시간 · ' + h.b[1] + ' 다시 열어요' };
+  if (t >= o && t < close) { const left = close - t; return { open: true, txt: '영업 중 · ' + h.c + ' 마감', soon: left <= 60 ? dur(left) + ' 뒤 마감' : '' }; }
+  if (t < o) return { open: false, txt: h.o + ' 오픈' };
+  return { open: false, txt: '영업 종료 (' + h.o + '~' + h.c + ')' };
+}
+const hoursText = h => !h ? '' : (h.o && h.c ? h.o + '~' + h.c : '') + (h.b ? ' · 쉬는 시간 ' + h.b.join('~') : '') + (h.off && h.off.length ? ' · ' + h.off.map(d => DOW[d]).join('·') + ' 휴무' : '') + (h.note ? ' · ' + h.note : '');
+
+/* ---------- 다음 열차·버스 (시간표 간격으로 추정) ---------- */
+function nextDeps(r, fromMin, n) {
+  if (!r || !r.freq) return [];
+  const l = toMin(r.last), out = [];
+  let t = toMin(r.first);
+  while (t < fromMin && t <= l) t += r.freq;
+  for (; t <= l && out.length < n; t += r.freq) out.push(t);
+  return out;
+}
+
+/* ---------- 일정 점검: 휴무·막차·이동 시간·날씨 ---------- */
+function checkDay(day, items) {
+  const out = [], w = wxDay(day);
+  const add = (it, msg) => out.push({ id: it.id, time: it.time, title: it.title, msg });
+  items.forEach((it, i) => {
+    const t = toMin(it.time), nx = items[i + 1];
+    if (it.hours) { const os = openState(it.hours, t, day.date); if (os && !os.open) add(it, '예정 시각에 ' + os.txt); }
+    if (it.ride && it.ride.freq) {
+      if (t > toMin(it.ride.last)) add(it, '막차(' + it.ride.last + ') 이후예요');
+      else if (t < toMin(it.ride.first)) add(it, '첫차(' + it.ride.first + ') 전이에요');
+    }
+    if (it.ride && nx) { const arr = t + (it.ride.min || 0); if (arr > toMin(nx.time)) add(it, '도착 예상 ' + fmt(arr) + '인데 다음 일정이 ' + nx.time + '예요'); }
+    if (w && it.wx) {
+      if (it.wx.wind && w.gust >= it.wx.wind) add(it, '돌풍 ' + w.gust.toFixed(0) + 'm/s 예보 · ' + it.wx.msg);
+      else if (it.wx.snow && w.snow >= it.wx.snow) add(it, '적설 ' + w.snow.toFixed(0) + 'cm 예보 · ' + it.wx.msg);
+      else if (it.wx.warm && w.hi >= it.wx.warm) add(it, '최고 ' + Math.round(w.hi) + '° 예보 · ' + it.wx.msg);
+      else if (it.wx.cold != null && w.lo <= it.wx.cold) add(it, '최저 ' + Math.round(w.lo) + '° 예보 · ' + (it.wx.cmsg || it.wx.msg));
+    }
+  });
+  return out;
+}
+
+/* ---------- 여행 단계와 '지금' ---------- */
+function tripPhase() {
+  const t = jstDate();
+  return t < TRIP.start ? 'before' : t > TRIP.end ? 'after' : 'during';
+}
+const todayIdx = () => TRIP.days.findIndex(d => d.date === jstDate());
+function nowNext() {
+  const i = todayIdx(); if (i < 0) return null;
+  const day = TRIP.days[i], items = dayItems(day), m = jstMin();
+  let cur = null, next = null;
+  items.forEach(it => { if (toMin(it.time) <= m) cur = it; else if (!next) next = it; });
+  return { i, day, items, cur, next, m };
+}
+
+/* ---------- 비용 ---------- */
+let rate = cache.get('fx') || 9.3; // 1엔 = ?원 (실시간 값은 live.js)
+const EXCAT = t => t === 'food' ? '식비' : t === 'dessert' ? '디저트·간식' : (isMove(t) || t === 'hotel') ? '교통' : /sight|activity|onsen/.test(t) ? '입장료·체험' : t === 'shop' ? '쇼핑' : '기타';
+const dayCostRows = items => items.filter(it => it.cost > 0).map(it => ({ id: it.id, time: it.time, title: it.title.replace(/^(점심|저녁|간식|야식|디저트(·쇼핑)?)\s*:\s*/, ''), place: it.place, cat: EXCAT(it.type), amt: it.cost * 2 }));
+const dayEstimate = day => dayCostRows(dayItems(day)).reduce((a, r) => a + r.amt, 0);
+const prepaidTotal = () => (window.PREPAID ? PREPAID.rows.reduce((a, r) => a + r.unit * r.n, 0) : 0);
+const expOf = date => S.exp.filter(e => !date || e.d === date);
+const expSum = date => expOf(date).reduce((a, e) => a + (e.jpy || 0), 0);
+
+/* ---------- 구글 지도 링크 ---------- */
+const gmap = (it) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.ja || (it.lat + ',' + it.lon));
+const gdir = (to, from, mode) => 'https://www.google.com/maps/dir/?api=1' + (from ? '&origin=' + from.lat + ',' + from.lon : '') + '&destination=' + (to.ja ? encodeURIComponent(to.ja) : to.lat + ',' + to.lon) + '&travelmode=' + (mode || 'transit');
+
+/* ---------- 장소별 일본어 고르기 ---------- */
+function spotKinds(it) {
+  const t = it.type, s = [it.title, it.sub, it.place, it.wiki].join(' '), k = [];
+  if (t === 'flight' || /walk|etc/.test(t) && /공항|空港|터미널|출국|세관/.test(s)) k.push('airport');
+  if (/train|subway|tram/.test(t)) k.push('station');
+  if (t === 'bus') k.push('bus');
+  if (t === 'taxi') k.push('taxi');
+  if (!k.length) {
+    if (t === 'onsen' || /온천|温泉/.test(it.title + (it.wiki || '')) && t === 'sight') k.push('onsen');
+    if (t === 'sight' && /동물원|動物園/.test(s)) k.push('zoo');
+    if (/라멘|ラーメン/.test(s)) k.push('ramen');
+    if (/시장|市場/.test(s)) k.push('market');
+    if (/편의점|세이코마트|コンビニ|セイコーマート/.test(s)) k.push('conveni');
+    if (t === 'activity' || /썰매|ソリ|スノー/.test(s)) k.push('snow');
+    if (/로프웨이|전망|TV탑|야경|モイワ|藻岩|テレビ塔|JRタワー/.test(s)) k.push('view');
+    if (/쇼핑|기념품|드럭/.test(s) && k.length < 2) k.push('shop');
+    const base = { food: 'food', dessert: 'dessert', shop: 'shop', hotel: 'hotel', sight: 'sight' }[t];
+    if (base && !k.includes(base) && k.length < 2) k.push(base);
+  }
+  return k.filter(x => (window.SPOT_JA || {})[x]).slice(0, 2);
+}
+
+/* ---------- 체크리스트 ---------- */
+const CHECKS = {
+  before: { t: '출발 전 할 일', items: ['Visit Japan Web 등록 (입국·세관 QR)', '삿포로역 근처 호텔 예약', '카파 라이너(조잔케이 버스) 가는 편 웹 예약 (1개월 전부터)', '아사히카와 날: 대중교통+택시 vs 1일 버스투어 결정', '로밍·eSIM 준비', '엔화 환전 또는 트래블카드', '교통카드 준비 (아이폰 Suica 또는 실물 카드)', '조잔케이에서 돌아오는 버스 막차 시각 확인 (유키토로 18시~)', '아사히야마 동물원 펭귄 산책 시작 여부 확인', '위탁 수하물 추가 여부 결정 (에어부산은 1/24 16:30까지)', '앱을 휴대폰 홈 화면에 추가', 'JR 특급(삿포로↔아사히카와) 지정석 예약 (에키넷, 1개월 전 10시부터)', '아사히카와 동물원 버스용 동전·소액 엔화 (지역 교통카드만 됨)', '3일차 청의호수 → 비에이역 택시 예약 (돌아오는 버스 없음) 또는 버스투어로 변경', '귀국날 에어부산 모바일 체크인 (신치토세 카운터는 출발 1시간 전 마감)', 'JR 삿포로-후라노 에어리어 패스 미리 구매 고려 (한국에서 ¥11,000)', 'VJW QR·항공권·예약 확인을 캡처해 사진첩에 저장', '이스타항공 온라인 체크인 (1/22 14:10부터, 두 사람 각각)', '여행자보험 가입 확인서 받아 두기'] },
+  pack: { t: '짐 싸기', items: ['여권', '롱패딩', '방수·미끄럼 방지 신발 또는 신발 아이젠', '장갑·귀마개·목도리', '붙이는 핫팩', '썰매용 방수 바지·여벌 양말', '보조배터리', '충전기 + 11자 돼지코 (일본은 100V·A타입 콘센트)', '상비약 (감기약·소화제)', '립밤·핸드크림 (건조함)', '선글라스 (눈 반사)', '에코백 (편의점 봉투 유료)'] },
+  eat: { t: '홋카이도 먹킷리스트', items: ['징기스칸 (양고기 구이)', '수프카레', '삿포로 미소라멘', '아사히카와 쇼유라멘', '시메 파르페 (밤 디저트)', '카이센동 (해산물 덮밥)', '게 (털게·대게)', '신코야키 (닭 반 마리 구이)', '잔기 (홋카이도식 닭튀김)', '홋카이도 우유 소프트크림', '롯카테이 버터샌드', '르타오 치즈케이크', '시로이 코이비토', '로이스 생초콜릿', '세이코마트 핫셰프 가츠동', '가라나 음료 (홋카이도 탄산)', '삿포로 클래식 맥주 (홋카이도 한정)', '자가포쿠루 (감자 과자)', '온천 만쥬'] },
+  buy: { t: '기념품·선물', items: ['부모님: 롯카테이 마르세이 버터샌드', '부모님: 로이스 생초콜릿 (보냉백)', '친구들: 시로이 코이비토', '친구들: 자가포쿠루 (공항 인기, 품절 잦음)', '우리: 유리 공예 커플 컵 (오타루 갈 때)', '우리: 스노우 미쿠·홋카이도 한정 굿즈', '돈키호테: 화장품·약·간식', '면세 환급 서류·영수증 챙기기'] },
+  home: { t: '귀국 전날 밤 짐 정리', items: ['면세로 산 물건·영수증은 기내 가방에 (내일 세관 확인)', '잼·소스 같은 액체 기념품은 위탁 가방에', '보조배터리는 기내 가방에', '짐 무게 확인 (위탁 15kg · 기내 10kg)', '호텔 금고·냉장고·콘센트 비었는지', '남은 교통카드 잔액·동전은 편의점에서 쓰기', '에어부산 모바일 체크인', '여권 위치 확인', '내일 알람 7시 전후'] }
+};
+/* 출발 전 할 일의 마감 (CHECKS.before 번호 → [날짜, 메모]) */
+const DUE = { 1: ['2026-12-10', '빨리 할수록 좋아요'], 3: ['2026-12-20', 'JR 지정석 열리기 전에'], 11: ['2026-12-25', '이날 10시 예약 시작'], 13: ['2027-01-10', ''], 8: ['2027-01-15', '동물원 홈페이지'], 2: ['2027-01-17', '12/24부터 예약 가능'], 4: ['2027-01-20', ''], 5: ['2027-01-20', ''], 6: ['2027-01-20', ''], 15: ['2027-01-20', ''], 10: ['2027-01-20', ''], 18: ['2027-01-20', ''], 0: ['2027-01-22', '출발 전날까지'], 7: ['2027-01-22', ''], 16: ['2027-01-22', ''], 17: ['2027-01-22', '14:10부터'], 9: ['2027-01-24', '16:30까지'], 12: ['2027-01-24', ''], 14: ['2027-01-26', '출발 24시간 전부터'] };
+const dueLeft = () => Object.entries(DUE).filter(([i]) => !S.check['before' + i]).map(([i, [d, note]]) => ({ i: Number(i), key: 'before' + i, d, note, t: CHECKS.before.items[i] })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);

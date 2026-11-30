@@ -110,7 +110,9 @@ function liveDoc() {
   if (geo.pos) { const near = nn && nn.next && nn.next.lat ? ' · 다음 장소까지 직선 약 ' + distKm(geo.pos.lat, geo.pos.lon, nn.next.lat, nn.next.lon).toFixed(1) + 'km' : ''; L.push('- 사용자 현재 위치(GPS): ' + geo.pos.lat.toFixed(5) + ', ' + geo.pos.lon.toFixed(5) + near); }
   const sl = sharedList();
   if (sl.length) sl.forEach(x => L.push('- ' + x.who + '의 실제 위치(휴대폰 GPS 공유, ' + agoText(x.t) + ' = 일본 시각 ' + new Date(x.t + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ') + ' 기준): ' + x.near + ' · 좌표 ' + x.lat.toFixed(5) + ',' + x.lon.toFixed(5) + ' · 지도 ' + x.url));
-  else L.push('- 실제 위치 공유: 아직 올라온 위치 없음 (근민·호원이 앱에서 위치 공유를 켜고 앱을 열어야 올라옴)');
+  Object.keys(WHO).filter(k => !shared[k]).forEach(k => { if (sl.length) L.push('- ' + WHO[k] + '의 실제 위치: 아직 공유된 적 없음 (' + WHO[k] + ' 휴대폰에서 위치 공유를 켜야 함)'); });
+  if (sl.length === 2) L.push('- 두 사람 사이 직선거리: 약 ' + distKm(sl[0].lat, sl[0].lon, sl[1].lat, sl[1].lon).toFixed(2) + 'km (떨어져 있으면 각자 위치를 따로 알려 줄 것)');
+  if (!sl.length) L.push('- 실제 위치 공유: 아직 올라온 위치 없음 (근민·호원이 앱에서 위치 공유를 켜고 앱을 열어야 올라옴)');
   L.push('- 환율: ¥100 = ' + Math.round(rate * 100) + '원' + (rateLive ? '' : ' (기본값)'));
   if (S.exp.length) L.push('- 현지 지출 기록: 총 ¥' + expSum() + ' (' + S.exp.length + '건). 최근: ' + S.exp.slice(-8).map(e => e.d.slice(5) + ' ' + (e.t || e.cat) + ' ¥' + e.jpy + ' ' + (e.who || '')).join(', '));
   const due = dueLeft(); if (ph === 'before' && due.length) L.push('- 아직 안 한 출발 전 할 일: ' + due.map(x => x.t + '(~' + x.d.slice(5) + ')').join(' / '));

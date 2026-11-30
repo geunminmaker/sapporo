@@ -4,7 +4,7 @@
 'use strict';
 const LOC_NAME = { gm: 'sapporo-loc-gm', hw: 'sapporo-loc-hw' }, WHO = { gm: '근민', hw: '호원' };
 const shared = cache.get('loc.shared') || {};   // { gm: {lat, lon, acc, t}, hw: {...} }
-let locLastPush = null, locPulledAt = 0, locBusy = false;
+let locLastPush = null, locPulledAt = 0, locBusy = false, locErr = '';
 async function oa(path, body, method) {
   const r = await fetch(AI_BASE + path, { method: method || (body ? 'POST' : 'GET'), headers: Object.assign({ Authorization: 'Bearer ' + aiKey() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -12,9 +12,9 @@ async function oa(path, body, method) {
 }
 const locOn = () => !!(S.ui.me && S.ui.shareLoc && aiKey());
 async function locPush(force) {
-  if (!locOn() || !geo.pos || locBusy) return;
-  const p = geo.pos, L = locLastPush;
-  if (!force && L && Date.now() - L.t < 10 * 60e3 && (Date.now() - L.t < 60e3 || distKm(L.lat, L.lon, p.lat, p.lon) < 0.12)) return;
+  if (!locOn() || !geo.pos || locBusy) return false;
+  const p = geo.pos, L = locLastPush && locLastPush.me === S.ui.me ? locLastPush : null;
+  if (!force && L && Date.now() - L.t < 10 * 60e3 && (Date.now() - L.t < 60e3 || distKm(L.lat, L.lon, p.lat, p.lon) < 0.12)) return true;
   locBusy = true;
   try {
     const me = S.ui.me, meta = { lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), acc: String(Math.round(p.acc || 0)), t: String(Date.now()) };
@@ -23,9 +23,10 @@ async function locPush(force) {
     if (id) { try { await oa('/vector_stores/' + id, { metadata: meta }); } catch (e) { id = null; } }
     if (!id) id = (await oa('/vector_stores', { name: LOC_NAME[me], metadata: meta })).id;
     ls.set('loc.id.' + me, id);
-    locLastPush = { lat: p.lat, lon: p.lon, t: Date.now() };
+    locLastPush = { me, lat: p.lat, lon: p.lon, t: Date.now() }; locErr = '';
     shared[me] = { lat: p.lat, lon: p.lon, acc: p.acc, t: Date.now() }; cache.set('loc.shared', shared);
-  } catch (e) {} finally { locBusy = false; }
+    return true;
+  } catch (e) { locErr = navigator.onLine === false ? '인터넷 연결이 없어요' : '위치를 올리지 못했어요 (' + e.message + ')'; return false; } finally { locBusy = false; }
 }
 async function locPull(force) {
   if (!aiKey() || (!force && Date.now() - locPulledAt < 60e3)) return shared;
@@ -41,7 +42,8 @@ async function locPull(force) {
 function nearName(lat, lon) {
   let best = null;
   const see = (name, a, b) => { if (!a) return; const d = distKm(lat, lon, a, b); if (!best || d < best.d) best = { name, d }; };
-  TRIP.days.forEach(d => dayItems(d).forEach(it => see(it.place || it.title, it.lat, it.lon)));
+  TRIP.days.forEach(d => dayItems(d).forEach(it => { if (it.place && it.type !== 'hotel') see(it.place.replace(/\s*\(.*?\)\s*$/, ''), it.lat, it.lon); else if (/sight|onsen|activity|shop/.test(it.type)) see(it.title.replace(/^.*?:\s*/, ''), it.lat, it.lon); }));
+  if (hotel()) see(hotel().title + ' (숙소)', hotel().lat, hotel().lon);
   allPlaces().forEach(p => see(p.title, p.lat, p.lon));
   [['삿포로역', 43.0687, 141.3508], ['오도리역', 43.0603, 141.3544], ['스스키노역', 43.0556, 141.353], ['신치토세 공항', 42.7926, 141.6812], ['김해공항', 35.1796, 128.9382], ['아사히카와역', 43.7627, 142.3581], ['비에이역', 43.5912, 142.4655], ['조잔케이 온천', 42.968, 141.166], ['오타루역', 43.1977, 140.9937]].forEach(x => see(x[0], x[1], x[2]));
   if (!best) return '';
@@ -49,13 +51,19 @@ function nearName(lat, lon) {
 }
 const sharedList = () => Object.keys(WHO).filter(k => shared[k]).map(k => Object.assign({ k, who: WHO[k], near: nearName(shared[k].lat, shared[k].lon), url: 'https://www.google.com/maps/search/?api=1&query=' + shared[k].lat + ',' + shared[k].lon }, shared[k]));
 function locCardHtml() {
-  if (!aiKey()) return '';
-  const list = sharedList(), me = S.ui.me;
-  let h = '<section class="card"><div class="card-h"><h2>두 사람 위치</h2>' + (list.length ? '<button class="lnk" id="locRefresh">새로 고침</button>' : '') + '</div>';
-  if (list.length) h += '<ul class="rows loc">' + list.map(x => { const old = Date.now() - x.t > 30 * 60e3; return '<li><a href="' + x.url + '" target="_blank" rel="noopener"><span class="tdot sm" style="--c:#2456e6">📍</span><span class="w"><b>' + x.who + (x.k === me ? ' (나)' : '') + '</b> · ' + esc(x.near) + '<small class="' + (old ? '' : 'okc') + '">' + agoText(x.t) + ' 위치' + (old ? ' · 앱을 열면 새로 올라와요' : '') + '</small></span><span class="chev">›</span></a></li>'; }).join('') + '</ul>';
-  else h += '<p class="desc">' + (me ? '아직 올라온 위치가 없어요.' : '근민·호원이 위치 공유를 켜면 여기에 지금 위치가 보여요. AI에게 "지금 어디야?"라고 물어도 돼요.') + '</p>';
-  if (me) h += '<div class="row wide"><button class="btn ' + (S.ui.shareLoc ? '' : 'pri') + '" id="locToggle">' + (S.ui.shareLoc ? '내 위치 공유 끄기' : '📍 내 위치 가족과 공유하기') + '</button></div>' + (S.ui.shareLoc ? '<p class="hint">이 앱을 열어 둔 동안만 위치가 올라가요. 가족이 최신 위치를 보려면 가끔 앱을 열어 주세요.</p>' : '');
-  else h += '<p class="hint">여행 가는 사람이라면 더보기 → 설정에서 "이 휴대폰은 누구 건가요"를 골라 주세요.</p>';
+  const me = S.ui.me;
+  if (!aiKey()) return '<section class="card"><div class="card-h"><h2>두 사람 위치</h2></div><p class="desc">위치 공유는 <b>초대 링크</b>로 앱을 열어야 쓸 수 있어요. 근민에게 받은 초대 링크로 다시 열거나, 더보기 → 설정에서 초대 코드를 넣어 주세요.</p></section>';
+  let h = '<section class="card"><div class="card-h"><h2>두 사람 위치</h2><button class="lnk" id="locRefresh">새로 고침</button></div><ul class="rows loc">';
+  h += Object.keys(WHO).map(k => {
+    const x = shared[k], mine = k === me;
+    if (!x) return '<li><div><span class="tdot sm" style="--c:#8a94a3">📍</span><span class="w"><b>' + WHO[k] + (mine ? ' (나)' : '') + '</b><small>' + (mine ? '아직 공유 전이에요. 아래 버튼을 눌러 주세요' : '아직 위치를 올리지 않았어요 · ' + WHO[k] + ' 휴대폰에서 공유를 켜야 해요') + '</small></span></div></li>';
+    const old = Date.now() - x.t > 30 * 60e3;
+    return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + x.lat + ',' + x.lon + '" target="_blank" rel="noopener"><span class="tdot sm" style="--c:' + (k === 'gm' ? '#2456e6' : '#cf3f86') + '">📍</span><span class="w"><b>' + WHO[k] + (mine ? ' (나)' : '') + '</b> · ' + esc(nearName(x.lat, x.lon)) + '<small class="' + (old ? '' : 'okc') + '">' + agoText(x.t) + ' 위치' + (old ? ' · ' + WHO[k] + ' 휴대폰에서 앱을 열면 새로 올라와요' : '') + '</small></span><span class="chev">›</span></a></li>';
+  }).join('') + '</ul>';
+  const a = shared.gm, b = shared.hw;
+  if (a && b) { const d = distKm(a.lat, a.lon, b.lat, b.lon); h += '<p class="hint">두 사람 사이 거리: ' + (d < 0.1 ? '같은 곳에 있어요' : d < 1 ? '약 ' + Math.round(d * 100) * 10 + 'm' : '약 ' + d.toFixed(1) + 'km') + '</p>'; }
+  if (me) h += '<div class="row wide"><button class="btn ' + (S.ui.shareLoc ? '' : 'pri') + '" id="locToggle">' + (S.ui.shareLoc ? WHO[me] + ' 위치 공유 끄기' : '📍 ' + WHO[me] + ' 위치 가족과 공유하기') + '</button></div>' + (S.ui.shareLoc ? '<p class="hint' + (locErr || geo.err ? ' hot' : '') + '">' + (locErr || (geo.err && !geo.pos ? geo.err : '이 휴대폰은 <b>' + WHO[me] + '</b>(으)로 위치를 올려요. 앱을 열어 둔 동안만 올라가요.')) + '</p>' : '');
+  else h += '<p class="lbl" style="margin-top:12px">이 휴대폰은 누구 건가요? (위치를 올리려면 골라 주세요)</p><div class="seg">' + [['gm', '근민'], ['hw', '호원'], ['', '가족 (보기만)']].map(([k, t]) => '<button data-me="' + k + '" class="' + (k === '' ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   return h + '</section>';
 }
 document.addEventListener('click', async e => {
@@ -65,8 +73,13 @@ document.addEventListener('click', async e => {
     if (S.ui.shareLoc) { delete S.ui.shareLoc; save(); rerender(); toast('위치 공유를 껐어요'); return; }
     toast('위치를 찾는 중…'); const p = geo.pos || await geoStart();
     if (!p) { toast(geo.err); return; }
-    S.ui.shareLoc = 1; save(); await locPush(true); rerender(); toast('지금부터 위치를 가족과 공유해요'); return;
+    S.ui.shareLoc = 1; save(); const ok = await locPush(true); await locPull(true); rerender(); toast(ok ? WHO[S.ui.me] + ' 위치를 올렸어요' : (locErr || '위치를 올리지 못했어요')); return;
   }
-  if ((b = t.closest('[data-me]'))) { if (b.dataset.me) S.ui.me = b.dataset.me; else { delete S.ui.me; delete S.ui.shareLoc; } save(); rerender(); }
+  if ((b = t.closest('[data-me]'))) {
+    // 사람을 바꾸면 위치 공유는 다시 켜야 해요 (다른 사람 이름으로 잘못 올라가지 않게)
+    const was = S.ui.me; if (b.dataset.me) S.ui.me = b.dataset.me; else delete S.ui.me;
+    if (was !== S.ui.me) { delete S.ui.shareLoc; locLastPush = null; }
+    save(); rerender();
+  }
 });
 geo.subs.push(() => locPush());

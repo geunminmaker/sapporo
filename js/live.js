@@ -78,7 +78,8 @@ function geoStart() {
   return new Promise(res => {
     let first = true;
     const ok = p => { geo.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; geo.on = true; geo.err = null; S.ui.geo = 1; save(); geo.subs.forEach(f => { try { f(geo.pos); } catch (e) {} }); if (first) { first = false; res(geo.pos); } };
-    const no = e => { geo.err = e.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요' : '위치를 찾지 못했어요'; if (first) { first = false; res(null); } };
+    let coarse = false;
+    const no = e => { if (e.code !== 1 && !coarse) { coarse = true; navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, maximumAge: 5 * 60e3, timeout: 15e3 }); return; } geo.err = e.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요' : '위치를 찾지 못했어요'; if (first) { first = false; res(null); } };
     if (geo.watch != null) navigator.geolocation.clearWatch(geo.watch);
     geo.watch = navigator.geolocation.watchPosition(ok, no, { enableHighAccuracy: true, maximumAge: 30e3, timeout: 15e3 });
   });

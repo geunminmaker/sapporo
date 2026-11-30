@@ -3,7 +3,7 @@
    - 초대 링크(…/#k=코드)로 열면 그 휴대폰에만 키가 풀려 저장돼요. */
 'use strict';
 const AI_BASE = (() => { try { return localStorage.getItem('ai.base') || 'https://api.openai.com/v1'; } catch (e) { return 'https://api.openai.com/v1'; } })();
-const AI_FALLBACK = ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-5.5', 'gpt-5.2', 'gpt-4.1'];
+const AI_FALLBACK = ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-5.5', 'gpt-5.2', 'gpt-4.1'];
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 const aiKey = () => ls.get('ai.key');
 const aiStatus = () => ({ ok: !!aiKey(), model: ls.get('ai.model') || ls.get('ai.auto') });
@@ -34,8 +34,8 @@ async function aiConnect(input, quiet) {
 
 /* ---------- 가장 좋은 모델 고르기: 계정에서 쓸 수 있는 모델 목록을 받아 가장 높은 버전의 대표 모델을 써요 ---------- */
 function rankModels(ids) {
-  // 2026년 말 기준 이름: gpt-6.2-astra(가장 큰 모델) > gpt-6.2-sol(일상용) > terra > luna. 예전 이름은 gpt-5.5 / gpt-5.5-pro
-  const TIER = { astra: 4, '': 3, sol: 3, terra: 2, luna: 1 }, main = [], pro = [];
+  // 기본은 가장 높은 버전의 sol (빠르고 저렴한 일상용, 예: gpt-6.2-sol). astra 는 더 크지만 느리고 4배 비싸서 설정에서 고를 때만 써요
+  const TIER = { sol: 5, astra: 4, '': 3, terra: 2, luna: 1 }, main = [], pro = [];
   ids.forEach(id => { const m = /^gpt-(\d+)(?:\.(\d+))?(?:-(astra|sol|terra|luna|pro))?$/.exec(id); if (!m) return; const o = { id, v: Number(m[1]) * 100 + Number(m[2] || 0), t: TIER[m[3] || ''] || 0 }; (m[3] === 'pro' ? pro : main).push(o); });
   const by = (a, b) => b.v - a.v || b.t - a.t;
   return { main: main.filter(x => x.t >= 3).sort(by).map(x => x.id), pro: pro.sort(by).map(x => x.id) };
@@ -245,7 +245,7 @@ async function modelSheet() {
   try { r = rankModels(await listModels()); } catch (e) {}
   const cur = ls.get('ai.model') || '';
   const btn = (id, t, d) => '<button data-model="' + esc(id) + '" class="' + (cur === id ? 'on' : '') + '"><b>' + esc(t) + '</b><span>' + esc(d) + '</span></button>';
-  openSheet('<h2>AI 모델</h2><div class="opts">' + btn('', '자동 (추천)', '계정에서 쓸 수 있는 가장 높은 버전의 대표 모델' + (r.main[0] ? ' · 지금은 ' + r.main[0] : '')) + r.main.slice(0, 4).map(id => btn(id, id, /astra/.test(id) ? '가장 크고 똑똑한 모델 (비용 높음)' : /sol/.test(id) ? '빠르고 저렴한 일상용 모델' : '이전 세대 모델')).join('') + '</div>' + (r.main.length ? '' : '<p class="hint">모델 목록을 받지 못했어요. 자동으로 두면 순서대로 시도해요.</p>'));
+  openSheet('<h2>AI 모델</h2><div class="opts">' + btn('', '자동 (추천)', '가장 높은 버전의 빠른 모델(sol)' + (r.main[0] ? ' · 지금은 ' + r.main[0] : '')) + r.main.slice(0, 4).map(id => btn(id, id, /astra/.test(id) ? '가장 크고 똑똑한 모델 (비용 높음)' : /sol/.test(id) ? '빠르고 저렴한 일상용 모델' : '이전 세대 모델')).join('') + '</div>' + (r.main.length ? '' : '<p class="hint">모델 목록을 받지 못했어요. 자동으로 두면 순서대로 시도해요.</p>'));
 }
 
 document.addEventListener('submit', e => { if (e.target.id !== 'aiForm') return; e.preventDefault(); sendAI($('#aiQ').value); });

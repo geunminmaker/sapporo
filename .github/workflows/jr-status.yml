@@ -1,0 +1,23 @@
+name: JR 운행정보 받기
+# JR 홋카이도 공식 운행정보를 10분마다(일본 시간 5시~24시) 받아 jr-data 브랜치의 jr.json 으로 올려요.
+# 앱은 https://raw.githubusercontent.com/<저장소>/jr-data/jr.json 을 읽어요. GitHub 사정으로 몇 분 늦게 돌 수 있어요.
+on:
+  schedule:
+    - cron: '*/10 20-23,0-14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jr-status
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p out && python3 tools/jr_status.py out/jr.json
+      - run: |
+          cd out && git init -q -b jr-data && git add jr.json
+          git -c user.name=jr-status-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "JR 운행정보 $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" jr-data

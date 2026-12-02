@@ -140,7 +140,8 @@ function attachChecks() {
   const items = [];
   const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.id && (o.hours || o.ride)) items.push(o); if (o.options) o.options.forEach(op => { if (op.hours) op.hours.v = C.hours['opt:' + op.name] || null; }); Object.keys(o).forEach(k => { if (k !== 'options' && typeof o[k] === 'object') walk(o[k]); }); } };
   walk(TRIP.days); walk(TRIP.planB || {}); walk(TRIP.variants || {});
-  items.forEach(it => { if (it.hours) it.hours.v = C.hours[it.id] || null; if (it.ride) it.ride.v = C.rides[it.id] || null; });
+  const A = C.alias || {};
+  items.forEach(it => { if (it.hours) it.hours.v = C.hours[it.id] || C.hours[A[it.id]] || null; if (it.ride) it.ride.v = C.rides[it.id] || null; });
   allPlaces().forEach(p => { if (p.hours) p.hours.v = C.hours[p.id] || null; });
 }
 attachChecks();

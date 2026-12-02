@@ -20,6 +20,8 @@ window.CHECK = {
     d4b: { ok: false, d: '2026-12-02', note: '마코마나이역 → 다키노 공원 중앙버스(真106) 겨울 시각표를 공개 자료에서 못 찾았어요. 지하철 요금은 확인했지만 버스 요금·시각은 확인 필요.', src: [['다키노 스노월드 (이코요)', 'https://iko-yo.net/facilities/2626']] },
     d4f: { ok: true, d: '2026-12-02', note: '노면전차 어른 ¥230 (삿포로시 교통국). 로프웨이 왕복 ¥1,400 + 미니 케이블카 왕복 ¥700 = ¥2,100. 겨울 11:00~22:00, 올라가는 마지막 21:30.', src: [['삿포로시 교통국 요금', 'https://www.city.sapporo.jp/st/josyaken/ryokin/ryoukin.html'], ['GLTJP 모이와야마 (2026.11.4)', 'https://www.gltjp.com/ja/directory/item/13883/'], ['이코요 모이와야마', 'https://iko-yo.net/facilities/29719']] }
   },
+  /* 같은 장소를 다른 일정(플랜 B·변형)에서 다시 쓰는 항목은 같은 확인 기록을 써요 */
+  alias: { b4b: 'p_clock', b4f: 'p_kinotoya', b4g: 'p_t38', b4h: 'p_garaku', b4i: 'p_aoao', l3g: 'd3h', t3c: 'd3d', b3c: 'p_shiroi', b3d: 'p_beergarden', b3f: 'p_factory', b3g: 'p_rokkatei', b4d: 'p_keyaki', o4e: 'p_kitaichi', o4f: 'p_letao', o4g: 'p_orgel' },
   hours: {
     d1g: { ok: true, d: '2026-12-02', note: 'TV탑 전망대 9:00~22:00, 마지막 입장 21:50, 어른 ¥1,200. 설비 점검일은 쉬어요.', src: [['삿포로 관광협회 TV탑', 'https://www.sapporo.travel/find/facility/sapporo_tv_tower/'], ['워커플러스 (2026.4)', 'https://www.walkerplus.com/spot/ar0101s03872/price.html']] },
     p_tvtower: { ok: true, d: '2026-12-02', note: '9:00~22:00, 마지막 입장 21:50, 어른 ¥1,200. 설비 점검일은 쉬어요.', src: [['삿포로 관광협회 TV탑', 'https://www.sapporo.travel/find/facility/sapporo_tv_tower/'], ['워커플러스 (2026.4)', 'https://www.walkerplus.com/spot/ar0101s03872/price.html']] },
@@ -74,6 +76,19 @@ window.CHECK = {
     'opt:기타노 요리도코로 (北の酔り処)': { ok: false, d: '2026-12-02', note: '17:00~22:00(주문 21:30), 일요일 휴무 (타비이로, 날짜 없음).', src: [['타비이로', 'https://tabiiro.jp/gourmet/s/315010-asahikawa-kita-yoridokoro/']] },
     'opt:수프카레 TREASURE': { ok: false, d: '2026-12-02', note: '자료가 엇갈려요. GLTJP: 11:30~15:30, 17:00~21:00. 구루나비: 11:30~22:30(일·공휴일 22:00). 둘 다 날짜 없음.', src: [['GLTJP', 'https://www.gltjp.com/ja/directory/item/13957/'], ['구루나비', 'https://gurunavi.com/ja/ha0s201/rev/rst']] },
     p_sumire: { ok: false, d: '2026-12-02', note: '17:30~00:30 (타베로그, 날짜 없음).', src: [['타베로그', 'https://tabelog.com/hokkaido/A0101/A010103/1009050/']] },
-    'opt:스미레 스스키노점 (미소라멘)': { ok: false, d: '2026-12-02', note: '17:30~00:30 (타베로그, 날짜 없음).', src: [['타베로그', 'https://tabelog.com/hokkaido/A0101/A010103/1009050/']] }
+    'opt:스미레 스스키노점 (미소라멘)': { ok: false, d: '2026-12-02', note: '17:30~00:30 (타베로그, 날짜 없음).', src: [['타베로그', 'https://tabelog.com/hokkaido/A0101/A010103/1009050/']] },
+    p_akarenga: { ok: false, d: '2026-12-02', note: '건물 8:45~21:00(입장 20:30), 일반 ¥300. 앱과 같지만 이번에 읽은 자료가 2025.8 기사예요. 공식 사이트(hokkaido-redbrick.jp)는 열어 보지 못했어요.', src: [['루루부 (2025.8)', 'https://rurubu.jp/andmore/article/23668']] },
+    p_beergarden: { ok: false, d: '2026-12-02', note: '11:30~21:00(주문 마감 20:40), 12/31 휴무. 두 자료가 같아서 앱을 21:00으로 고쳤어요(전엔 22:00). 다만 2026년 날짜 자료는 아니에요.', src: [['구루나비', 'https://r.gnavi.co.jp/h019100/'], ['맵플 (2024.7)', 'https://www.mapple.net/article/46275/']] },
+    p_chikagai: { ok: false, d: '2026-12-02', note: '삿포로 관광협회 페이지엔 시간이 없고 "공식 홈페이지 참고"라고만 있어요. 가게마다 달라요.', src: [['삿포로 관광협회', 'https://www.sapporo.travel/spot/facility/sapporo_underground_shopping_malls/']] },
+    p_donchaya: { ok: true, d: '2026-12-02', note: '겨울(11/1~4/30) 8:00~17:30(주문 17:00), 1/1 휴무, 임시 휴업 있음. 앱을 이 시간으로 고쳤어요(전엔 7:30~16:30). 구루나비엔 아직 7:30~16:30(날짜 없음)으로 남아 있어요.', src: [['GLTJP (2026.10.28)', 'https://www.gltjp.com/ja/directory/item/13763/'], ['구루나비', 'https://gurunavi.com/ja/ha3n800/rev/rst']] },
+    p_sakanaya: { ok: false, d: '2026-12-02', note: '루루부엔 7:00~15:00(재료 떨어지면 끝), 부정기 휴무로 나와요. 앱의 7:30~17:00과 달라서 확인 필요.', src: [['루루부', 'https://rurubu.jp/andmore/spot/80000122']] },
+    p_dosanko: { ok: false, d: '2026-12-02', note: '이번에 다시 열어 본 삿포로 관광협회 페이지엔 시간이 없었어요. 앱의 8:30~20:00은 이전 조사(워커플러스·구타비 2026.11)예요.', src: [['삿포로 관광협회', 'https://www.sapporo.travel/?p=18006']] },
+    p_factory: { ok: true, d: '2026-12-02', note: '쇼핑 10:00~20:00, 식당·일부 가게 22:00까지, 12/31 휴무, 입장 무료 (2026년 3월 기준).', src: [['워커플러스 (2026.3)', 'https://www.walkerplus.com/spot/ar0101s03469/price.html']] },
+    p_hitsuji: { ok: false, d: '2026-12-02', note: '스노파크 2027은 1/8~3/7, 10:00~15:00, 어른 ¥1,000으로 확인(삿포로 관광협회 2026.11.5). 전망대 자체 시간(9:00~17:00)은 이번 자료에 없었어요.', src: [['삿포로 관광협회 (2026.11.5)', 'https://www.sapporo.travel/news/hitsujigaoka-snowpark2027/']] },
+    p_jingu: { ok: true, d: '2026-12-02', note: '1/8~2월 개문 7:00~16:00, 무휴, 무료. 폐문 시간은 바뀔 수 있다고 해요.', src: [['홋카이도 관광 공식', 'https://www.visit-hokkaido.jp/spot/detail_10001.html']] },
+    p_keyaki: { ok: true, d: '2026-12-02', note: '평일 10:30~16:00, 17:00~다음날 2:00(주문 1:45), 토·일·공휴일 10:30~2:00, 휴무 없음.', src: [['GLTJP (2026.7.27)', 'https://www.gltjp.com/ja/directory/item/16240/']] },
+    p_orgel: { ok: false, d: '2026-12-02', note: '9:00~18:00, 무휴. 앱과 같지만 날짜가 적힌 자료가 아니에요.', src: [['루루부', 'https://rurubu.jp/andmore/spot/80000629']] },
+    p_moerenuma: { ok: false, d: '2026-12-02', note: '공원 입구는 동쪽 7:00~22:00(입장 21:00), 서·남쪽 7:00~19:00, 무료. 유리 피라미드 시간·휴관일은 시기마다 달라서 공식 사이트(moerenumapark.jp) 확인 필요. 앱의 9:00~17:00·월요일 휴관은 피라미드 기준이에요.', src: [['삿포로 관광협회', 'https://www.sapporo.travel/find/nature-and-parks/moerenuma_park/?lang=ja']] },
+    p_daimaru: { ok: false, d: '2026-12-02', note: '10:00~20:00 (일부 변경 중), 1/1 휴무. 날짜 적힌 자료는 아니에요.', src: [['워커플러스', 'https://summer.walkerplus.com/odekake/detail/ar0101s14557/data.html']] },
   }
 };

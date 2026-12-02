@@ -3,7 +3,7 @@ name: JR 운행정보 받기
 # 앱은 https://raw.githubusercontent.com/<저장소>/jr-data/jr.json 을 읽어요. GitHub 사정으로 몇 분 늦게 돌 수 있어요.
 on:
   schedule:
-    - cron: '*/10 20-23,0-14 * * *'
+    - cron: '3-59/10 20-23,0-14 * * *'
   workflow_dispatch:
 permissions:
   contents: write

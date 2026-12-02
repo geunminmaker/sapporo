@@ -66,10 +66,12 @@ function stayHtml() {
     '<div class="flt-r stay-r"><div><small>체크인</small><b>' + md(H.checkin.date) + '(' + dayOf(H.checkin.date) + ')</b><small>' + H.checkin.time + '부터</small></div><div class="flt-l stay-n">' + H.nights + '박</div><div><small>체크아웃</small><b>' + md(H.checkout.date) + '(' + dayOf(H.checkout.date) + ')</b><small>' + H.checkout.time + '까지</small></div></div>' +
     '<dl class="kv"><dt>호텔</dt><dd>' + esc(H.name) + '</dd><dt>등급</dt><dd>' + stayStars(H.stars) + ' 5성</dd><dt>방</dt><dd>' + esc(H.room) + '</dd><dt>인원</dt><dd>' + esc(H.guests) + '</dd>' +
     '<dt>요금 (4박 합계)</dt><dd><b class="big-num">' + yen(H.price.jpy) + '</b><br>약 ' + won(H.price.krw) + ' <small class="muted">(' + H.price.fxDate.replace(/-/g, '.') + ' 환율 기준)</small><br><small class="muted">1박 평균 ' + yen(nightAvg) + ' · 1인 ' + yen(H.price.jpy / 2) + ' · 오늘 환율로 약 ' + won(H.price.jpy * rate) + '</small></dd>' +
+    '<dt>세금·수수료</dt><dd>총액에 포함 · ' + won(H.price.taxKrw) + '<br><small class="muted">부가가치세 ' + won(H.price.vatKrw) + ' + 숙소 서비스 요금 ' + won(H.price.svcKrw) + '</small></dd>' +
+    '<dt>예약한 곳</dt><dd>' + esc(H.via) + '<br><small class="muted">예약번호·PIN은 부킹닷컴 앱의 예약 화면에서 확인해요.</small></dd>' +
     '<dt>결제</dt><dd>' + esc(H.pay) + '<br><small class="muted">지금은 낸 돈이 없어요. 호텔에서 엔화로 결제돼요.</small></dd>' +
     '<dt>무료 취소</dt><dd>' + esc(cancelText()) + '</dd>' +
     '<dt>주소</dt><dd>' + esc(H.addr.ko) + '<br><small class="muted">' + esc(H.addr.en) + '<br>〒' + esc(H.addr.zip) + ' ' + esc(H.addr.ja) + '</small></dd>' +
-    '<dt>전화</dt><dd><a href="tel:' + esc(H.tel.replace(/[^0-9+]/g, '')) + '">' + esc(H.tel) + '</a> <small class="muted">(일본 안내 번호, 해외 휴대폰은 안 걸릴 수 있어요)</small></dd></dl></section>';
+    '<dt>전화</dt><dd><a href="tel:' + esc(H.tel.replace(/[^0-9+]/g, '')) + '">' + esc(H.tel) + '</a> <small class="muted">(호텔 직통 · 한국 휴대폰 로밍으로도 걸려요)</small></dd></dl></section>';
 
   h += '<section class="card"><div class="card-h"><h2>이런 점이 좋아요</h2></div><ul class="pros">' + H.pros.map(([i, t, d]) => '<li><span class="pi">' + i + '</span><span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></span></li>').join('') + '</ul></section>';
 

@@ -26,6 +26,7 @@ function drawMap() {
     });
     if (line.length > 1) L.polyline(line, { color: DAYC[di], weight: 3, opacity: .7, dashArray: '6 7' }).addTo(mapLayer);
   });
+  { const H = hotel(); if (H && H.lat) { L.marker([H.lat, H.lon], { zIndexOffset: 500, icon: L.divIcon({ className: '', html: '<span class="pin hotelpin">🏨</span>', iconSize: [36, 36], iconAnchor: [18, 18] }) }).addTo(mapLayer).bindPopup('<b>' + esc(H.title) + '</b><br>우리 숙소<br><button class="lnk" data-go="more" data-arg="stay">숙소 정보 →</button>'); } }
   if (geo.pos) { meMarker = L.circleMarker([geo.pos.lat, geo.pos.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6bff', fillOpacity: 1 }).addTo(mapLayer).bindPopup('내 위치'); }
   if (pts.length) mapObj.fitBounds(pts, { padding: [36, 36], maxZoom: 15 });
 }

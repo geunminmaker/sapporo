@@ -87,7 +87,6 @@ function rideHtml(it, day) {
   if (r.min) rows.push(['걸리는 시간', '약 ' + dur(r.min) + ' (도착 ' + fmt(toMin(it.time) + r.min) + '쯤)']);
   if (r.fare) rows.push(['요금 (1인)', r.fare]);
   if (r.platform) rows.push(['타는 곳', r.platform]);
-  if (r.freq && r.v && r.v.freqOk) rows.push(['운행', r.freq + '분 간격 · 첫차 ' + r.first + ' · 막차 ' + r.last]);
   let h = '<section class="box"><h3>이동 정보</h3><dl class="kv">' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
   h += verifyHtml(r.v, '시각·요금');
   const jk = jrKeysOfLine(r.line); if (jk.length) h += '<h4 class="jr-h">JR 공식 운행정보 (실시간)</h4>' + jrBlockHtml(day, jk);

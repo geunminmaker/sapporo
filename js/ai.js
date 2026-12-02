@@ -63,9 +63,9 @@ function itemLine(it, full) {
   if (it.hours) s += '\n  영업: ' + hoursText(it.hours);
   if (it.tel) s += '\n  전화: ' + it.tel;
   if (it.cost > 0) s += '\n  예상 비용: 1인 ¥' + it.cost;
-  if (it.ride) { const r = it.ride; s += '\n  이동: ' + [r.line, r.from && r.to ? r.from.name + '→' + r.to.name : '', r.min ? r.min + '분' : '', r.fare, r.platform, r.freq ? r.freq + '분 간격, 첫차 ' + r.first + ', 막차 ' + r.last : ''].filter(Boolean).join(' · '); }
+  if (it.ride) { const r = it.ride; s += '\n  이동: ' + [r.line, r.from && r.to ? r.from.name + '→' + r.to.name : '', r.min ? r.min + '분' : '', r.fare, r.platform, r.v ? (r.v.ok ? '확인됨' : '확인 필요') + (r.v.times ? ' · 확인된 출발 ' + r.v.times.join(' ') : '') + (r.v.note ? ' · ' + r.v.note : '') : '확인 필요'].filter(Boolean).join(' · '); }
   if (it.tips && it.tips.length) s += '\n  팁: ' + it.tips.join(' / ');
-  if (it.check) s += '\n  (2025~26 시즌 자료 기준. 출발 전 재확인 필요)';
+  if (it.check) s += '\n  (출발 전 재확인 필요)';
   if (S.memo[it.id]) s += '\n  여행자 메모: ' + S.memo[it.id];
   return s;
 }

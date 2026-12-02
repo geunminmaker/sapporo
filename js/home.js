@@ -37,10 +37,8 @@ function nowCardHtml() {
     h += (cur ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') +
       '<button class="now-next" data-open="' + esc(next.id) + '"><span class="tdot sm" style="--c:' + T.c + '">' + T.i + '</span><span><small>다음 · ' + esc(next.time) + '</small><b>' + esc(next.title) + '</b></span><span class="left' + (left <= 15 ? ' hot' : '') + '">' + dur(left) + ' 뒤</span></button>';
     if (tr) { const late = !tr.far && tr.walkMin > left; h += '<p class="trv' + (late ? ' warn' : '') + '">📍 내 위치에서 약 ' + (tr.km < 1 ? Math.round(tr.km * 1000) + 'm' : tr.km.toFixed(1) + 'km') + (tr.far ? ' · 대중교통으로 이동하세요' : ' · 걸어서 ' + tr.walkMin + '분' + (late ? ' → 지금 출발해도 ' + (tr.walkMin - left) + '분 늦어요' : left - tr.walkMin <= 10 ? ' → 지금 출발하세요' : '')) + '</p>'; }
-    if (next.ride && next.ride.freq) { const d = nextDeps(next.ride, m, 3); if (d.length) h += '<p class="trv">' + T.i + ' 다음 출발(시간표 추정) ' + d.map(fmt).join(' · ') + '</p>'; }
+    if (next.ride) { const d = nextDeps(next.ride, m, 3); if (d.length) h += '<p class="trv">' + T.i + ' 다음 출발(확인된 시각표) ' + d.map(fmt).join(' · ') + '</p>'; }
   } else if (cur) h += '<p class="muted" style="margin:10px 0 0">오늘 일정의 마지막이에요. 수고했어요!</p>';
-  const last = items.filter(it => it.ride && it.ride.last && toMin(it.time) >= m && toMin(it.ride.last) - m <= 120 && toMin(it.ride.last) > m)[0];
-  if (last) h += '<p class="trv warn">⏰ ' + esc(last.title) + ' 막차 ' + last.ride.last + ' (' + dur(toMin(last.ride.last) - m) + ' 남음)</p>';
   h += '<div class="row">' + (next && next.lat ? '<a class="btn pri" target="_blank" rel="noopener" href="' + gdir(next, geo.pos) + '">다음 장소 길찾기</a>' : '') +
     (window.STAY ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(stayPlace(), geo.pos) + '">🏨 숙소로</a>' : '') + (geo.on ? '' : '<button class="btn" id="geoOn">📍 내 위치 켜기</button>') + '<button class="btn" id="lateBtn">늦어졌어요</button></div></section>';
   return h;

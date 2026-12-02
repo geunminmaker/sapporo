@@ -145,15 +145,9 @@ function attachChecks() {
 }
 attachChecks();
 
-/* ---------- 다음 열차·버스 (시간표 간격으로 추정) ---------- */
+/* ---------- 다음 열차·버스 (check.js 에 확인된 시각표가 있을 때만) ---------- */
 function nextDeps(r, fromMin, n) {
-  if (r && r.v && r.v.times) return r.v.times.map(toMin).filter(t => t >= fromMin).slice(0, n);
-  if (!r || !r.freq || !(r.v && r.v.freqOk)) return [];
-  const l = toMin(r.last), out = [];
-  let t = toMin(r.first);
-  while (t < fromMin && t <= l) t += r.freq;
-  for (; t <= l && out.length < n; t += r.freq) out.push(t);
-  return out;
+  return r && r.v && r.v.times ? r.v.times.map(toMin).filter(t => t >= fromMin).slice(0, n) : [];
 }
 
 /* ---------- 일정 점검: 휴무·막차·이동 시간·날씨 ---------- */
@@ -163,10 +157,6 @@ function checkDay(day, items) {
   items.forEach((it, i) => {
     const t = toMin(it.time), nx = items[i + 1];
     if (it.hours) { const os = openState(it.hours, t, day.date); if (os && !os.open) add(it, '예정 시각에 ' + os.txt); }
-    if (it.ride && it.ride.freq) {
-      if (t > toMin(it.ride.last)) add(it, '막차(' + it.ride.last + ') 이후예요');
-      else if (t < toMin(it.ride.first)) add(it, '첫차(' + it.ride.first + ') 전이에요');
-    }
     if (it.ride && nx) { const arr = t + (it.ride.min || 0); if (arr > toMin(nx.time)) add(it, '도착 예상 ' + fmt(arr) + '인데 다음 일정이 ' + nx.time + '예요'); }
     if (w && it.wx) {
       if (it.wx.wind && w.gust >= it.wx.wind) add(it, '돌풍 ' + w.gust.toFixed(0) + 'm/s 예보 · ' + it.wx.msg);

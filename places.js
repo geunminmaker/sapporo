@@ -57,7 +57,7 @@ window.PLACES = [
   ] },
   { g: '오타루 (반나절 대안)', items: [
     { id: 'p_otaru', type: 'sight', title: '오타루 운하', sub: '삿포로에서 JR 약 35~45분 · 해 질 녘 가스등', desc: '삿포로역에서 JR 하코다테선 쾌속으로 약 35~45분(약 ¥750). 운하 산책 → 사카이마치 거리 → 오르골당 → 르타오 순서가 정석이에요.', lat: 43.1990, lon: 141.0020, wiki: '小樽運河', check: true,
-      ride: { mode: 'train', line: 'JR 하코다테선 쾌속', from: { name: '삿포로', lat: 43.0687, lon: 141.3508 }, to: { name: '오타루', lat: 43.1975, lon: 140.9940 }, min: 40, fare: '약 ¥750', freq: 15, first: '06:00', last: '23:00', official: 'jrInfo' } },
+      ride: { mode: 'train', line: 'JR 하코다테선 쾌속', from: { name: '삿포로', lat: 43.0687, lon: 141.3508 }, to: { name: '오타루', lat: 43.1975, lon: 140.9940 }, min: 40, fare: '약 ¥750', official: 'jrInfo' } },
     { id: 'p_orgel', type: 'shop', title: '오타루 오르골당 본관', sub: '증기 시계 · 오르골 쇼핑', lat: 43.1925, lon: 141.0073, wiki: '小樽オルゴール堂', hours: { o: '09:00', c: '18:00' }, check: true },
     { id: 'p_kitaichi', type: 'shop', title: '기타이치 가라스 3호관', sub: '석유 램프 167개로 밝힌 카페 · 유리 공예', desc: '오타루 사카이마치 거리의 유리공예 가게. 옛 창고를 고친 3호관 안쪽 "기타이치 홀" 카페는 석유 램프만으로 불을 밝혀서 분위기가 정말 좋아요.', lat: 43.1928, lon: 141.0045, wiki: '北一硝子', hours: { o: '09:00', c: '18:00' }, check: true },
     { id: 'p_letao', type: 'dessert', title: '르타오 본점', sub: '더블 프로마주 치즈케이크', lat: 43.1923, lon: 141.0078, wiki: 'ルタオ', hours: { o: '09:00', c: '18:00' }, check: true }

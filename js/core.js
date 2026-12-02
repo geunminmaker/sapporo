@@ -114,7 +114,7 @@ function findItem(id) {
 }
 
 /* ---------- 영업 상태 (저장된 영업시간 + 일본 시각으로 계산) ---------- */
-function openState(h, atMin, iso) {
+function openState0(h, atMin, iso) {
   if (!h || !h.o || !h.c) return null;
   const o = toMin(h.o), c = toMin(h.c);
   const dow = new Date(iso + 'T00:00:00Z').getUTCDay();
@@ -127,11 +127,28 @@ function openState(h, atMin, iso) {
   if (t < o) return { open: false, txt: h.o + ' 오픈' };
   return { open: false, txt: '영업 종료 (' + h.o + '~' + h.c + ')' };
 }
-const hoursText = h => !h ? '' : (h.o && h.c ? h.o + '~' + h.c : '') + (h.b ? ' · 쉬는 시간 ' + h.b.join('~') : '') + (h.off && h.off.length ? ' · ' + h.off.map(d => DOW[d]).join('·') + ' 휴무' : '') + (h.note ? ' · ' + h.note : '');
+const hoursText = h => !h ? '' : (h.o && h.c ? h.o + '~' + h.c : '') + (h.b ? ' · 쉬는 시간 ' + h.b.join('~') : '') + (h.off && h.off.length ? ' · ' + h.off.map(d => DOW[d]).join('·') + ' 휴무' : '') + (h.note ? ' · ' + h.note : '') + (h.v && h.v.ok ? ' · ✔ 확인됨 ' + md(h.v.d) : ' · ⚠ 확인 필요');
+/* ---------- 공식 확인 (check.js) ----------
+   영업시간·교통 정보마다 공식 사이트로 확인했는지 붙여요. 확인 안 된 건 '확인 필요'로 보여 주고, 영업 중/종료도 단정하지 않아요. */
+function openState(h, atMin, iso) {
+  const r = openState0(h, atMin, iso); if (!r) return r;
+  if (!(h.v && h.v.ok)) { r.unk = true; r.txt += ' (확인 필요)'; if (r.soon) r.soon += ' (확인 필요)'; }
+  return r;
+}
+function attachChecks() {
+  const C = window.CHECK || { rides: {}, hours: {} };
+  const items = [];
+  const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.id && (o.hours || o.ride)) items.push(o); if (o.options) o.options.forEach(op => { if (op.hours) op.hours.v = C.hours['opt:' + op.name] || null; }); Object.keys(o).forEach(k => { if (k !== 'options' && typeof o[k] === 'object') walk(o[k]); }); } };
+  walk(TRIP.days); walk(TRIP.planB || {}); walk(TRIP.variants || {});
+  items.forEach(it => { if (it.hours) it.hours.v = C.hours[it.id] || null; if (it.ride) it.ride.v = C.rides[it.id] || null; });
+  allPlaces().forEach(p => { if (p.hours) p.hours.v = C.hours[p.id] || null; });
+}
+attachChecks();
 
 /* ---------- 다음 열차·버스 (시간표 간격으로 추정) ---------- */
 function nextDeps(r, fromMin, n) {
-  if (!r || !r.freq) return [];
+  if (r && r.v && r.v.times) return r.v.times.map(toMin).filter(t => t >= fromMin).slice(0, n);
+  if (!r || !r.freq || !(r.v && r.v.freqOk)) return [];
   const l = toMin(r.last), out = [];
   let t = toMin(r.first);
   while (t < fromMin && t <= l) t += r.freq;

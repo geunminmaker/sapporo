@@ -5,7 +5,7 @@ const chip = (txt, cls) => '<span class="chip ' + (cls || '') + '">' + txt + '</
 
 function itemChips(it, day, isToday, m) {
   const c = [];
-  if (it.hours) { const os = openState(it.hours, isToday && toMin(it.time) <= m ? m : toMin(it.time), day.date); if (os) c.push(chip(esc(os.soon || os.txt), os.open ? (os.soon ? 'warn' : 'ok') : 'no')); }
+  if (it.hours) { const os = openState(it.hours, isToday && toMin(it.time) <= m ? m : toMin(it.time), day.date); if (os) c.push(chip(esc(os.soon || os.txt), os.unk ? 'dim' : os.open ? (os.soon ? 'warn' : 'ok') : 'no')); }
   if (it.ride && it.ride.min) c.push(chip(dur(it.ride.min)));
   if (it.cost > 0) c.push(chip('2인 ' + yen(it.cost * 2)));
   if (it.options && it.options.length > 1) c.push(chip('후보 ' + it.options.length + '곳'));
@@ -72,6 +72,12 @@ function actionRow(it, extra) {
     (ja ? '<button class="act" data-big="' + esc(ja) + '" data-ko="여기로 가 주세요 / 여기가 어디예요?"><i>🚕</i>일본어로<br>보여 주기</button>' : '') +
     (it.tel ? '<a class="act" href="tel:' + esc(it.tel.replace(/[^0-9+]/g, '')) + '"><i>📞</i>전화</a>' : '') + (extra || '') + '</div>';
 }
+/* 공식 확인 상태 + 출처 */
+function verifyHtml(v, what) {
+  if (!v) return '<p class="chk no">⚠ ' + what + ': 아직 확인 못 했어요 · 출발 전에 공식 사이트나 현지에서 확인하세요</p>';
+  const src = (v.src || []).map(([n, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join(' · ');
+  return '<p class="chk ' + (v.ok ? 'ok' : 'no') + '">' + (v.ok ? '✔ ' + what + ': 확인됨 (' + md(v.d) + ')' : '⚠ ' + what + ': 일부만 확인 (' + md(v.d) + ')') + (v.note ? '<br>' + esc(v.note) + '' : '') + (src ? '<br><small>출처: ' + src + '</small>' : '') + '</p>';
+}
 function rideHtml(it, day) {
   const r = it.ride; if (!r) return '';
   const isToday = day.date === jstDate(), from = isToday ? Math.max(jstMin(), toMin(it.time) - 30) : toMin(it.time), deps = nextDeps(r, from, 4);
@@ -81,10 +87,11 @@ function rideHtml(it, day) {
   if (r.min) rows.push(['걸리는 시간', '약 ' + dur(r.min) + ' (도착 ' + fmt(toMin(it.time) + r.min) + '쯤)']);
   if (r.fare) rows.push(['요금 (1인)', r.fare]);
   if (r.platform) rows.push(['타는 곳', r.platform]);
-  if (r.freq) rows.push(['운행', r.freq + '분 간격 · 첫차 ' + r.first + ' · 막차 ' + r.last]);
+  if (r.freq && r.v && r.v.freqOk) rows.push(['운행', r.freq + '분 간격 · 첫차 ' + r.first + ' · 막차 ' + r.last]);
   let h = '<section class="box"><h3>이동 정보</h3><dl class="kv">' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+  h += verifyHtml(r.v, '시각·요금');
   const jk = jrKeysOfLine(r.line); if (jk.length) h += '<h4 class="jr-h">JR 공식 운행정보 (실시간)</h4>' + jrBlockHtml(day, jk);
-  if (deps.length) h += '<p class="deps"><small>' + (isToday ? '다음 출발' : '예정 시각 근처 출발') + ' (시간표 간격으로 추정)</small>' + deps.map((d, i) => '<b class="' + (i ? '' : 'first') + '">' + fmt(d) + (isToday && !i ? ' <em>' + dur(d - jstMin()) + ' 뒤</em>' : '') + '</b>').join('') + '</p>';
+  if (deps.length) h += '<p class="deps"><small>' + (isToday ? '다음 출발' : '예정 시각 근처 출발') + ' (확인된 시각표 기준 · ' + md(r.v.d) + ')</small>' + deps.map((d, i) => '<b class="' + (i ? '' : 'first') + '">' + fmt(d) + (isToday && !i ? ' <em>' + dur(d - jstMin()) + ' 뒤</em>' : '') + '</b>').join('') + '</p>';
   const off = r.official && TRIP.links[r.official];
   h += '<div class="row">' + (r.from && r.to ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(r.to, r.from, r.mode === 'walk' ? 'walking' : 'transit') + '">실제 경로·시각표 (구글 지도)</a>' : '') + (off ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(off) + '">JR 실시간 운행 정보</a>' : '') + '</div></section>';
   return h;
@@ -101,12 +108,13 @@ function openItem(id) {
     '<p class="kicker" style="color:' + T.c + '">' + T.i + ' ' + T.k + ' · ' + md(day.date) + '(' + dayOf(day.date) + ') ' + esc(it.time) + '</p><h2>' + esc(it.title) + '</h2>' +
     (it.place ? '<p class="place">' + esc(it.place) + '</p>' : '') + (it.sub ? '<p class="sub">' + esc(it.sub) + '</p>' : '');
   const cs = [];
-  if (os) cs.push(chip((isToday ? '지금 ' : '예정 시각에 ') + esc(os.txt), os.open ? 'ok' : 'no'));
+  if (os) cs.push(chip((isToday ? '지금 ' : '예정 시각에 ') + esc(os.txt), os.unk ? 'dim' : os.open ? 'ok' : 'no'));
   if (it.hours) cs.push(chip('🕘 ' + esc(hoursText(it.hours))));
   if (it.cost > 0) cs.push(chip('1인 약 ' + yen(it.cost) + ' · ' + won(it.cost * rate)));
   if (it.check) cs.push(chip('출발 전에 다시 확인하세요', 'dim'));
   if (cs.length) h += '<div class="chips">' + cs.join('') + '</div>';
   if (it.desc) h += '<p class="desc">' + esc(it.desc) + '</p>';
+  if (it.hours) h += verifyHtml(it.hours.v, '영업시간');
   if (it.note) h += '<p class="desc">' + esc(it.note) + '</p>';
   const flt = it.type === 'flight' && /([A-Z]{2})(\d{3,4})/.exec(it.sub + ' ' + it.title);
   h += actionRow(it, flt ? '<a class="act" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + flt[0] + '+운항"><i>🛫</i>실시간<br>운항</a>' : '');

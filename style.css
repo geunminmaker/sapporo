@@ -335,3 +335,7 @@ body[data-view="ai"] main{padding-bottom:calc(170px + env(safe-area-inset-bottom
 .jr-n { margin: .4rem 0; padding: .5rem .65rem; border-left: 3px solid #dc2626; background: rgba(220, 38, 38, .06); border-radius: 6px; font-size: .92rem; line-height: 1.5; }
 .jr-foot { font-size: .8rem; color: var(--muted, #888); margin: .45rem 0 0; }
 @media (max-width: 380px) { .jr-l li { grid-template-columns: 1.4rem 1fr; } .jr-l li em { grid-column: 2; text-align: left; } }
+.chk { font-size: .88rem; line-height: 1.5; margin: .55rem 0; padding: .5rem .65rem; border-radius: 10px; }
+.chk.ok { background: rgba(22, 163, 74, .1); }
+.chk.no { background: var(--warn-bg); color: var(--warn); }
+.chk small { color: var(--muted, #888); }

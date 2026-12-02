@@ -23,7 +23,7 @@ function placesHtml() {
     const items = g.items.filter(p => f === 'all' || (f === 'fav' && S.fav[p.id]) || (f === 'open' && (placeOpen(p) || {}).open) || (f === 'food' && /food|dessert/.test(p.type)) || (f === 'sight' && /sight|activity|onsen|shop/.test(p.type)) || (f === 'hotel' && p.type === 'hotel'));
     if (!items.length) return;
     n += items.length;
-    h += '<h2 class="gh">' + esc(g.g) + '</h2><ul class="plist">' + items.map(p => { const T = typeOf(p.type), os = placeOpen(p); return '<li><button data-place="' + esc(p.id) + '"><span class="tdot" style="--c:' + T.c + '">' + T.i + '</span><span class="pc"><b>' + esc(p.title) + (S.fav[p.id] ? ' <i class="star">★</i>' : '') + (S.hotel === p.id ? ' <i class="tag">우리 숙소</i>' : '') + '</b><em>' + esc(p.sub || '') + '</em>' + (os ? '<span class="chips">' + chip(esc(os.txt), os.open ? 'ok' : 'no') + '</span>' : '') + '</span><span class="chev">›</span></button></li>'; }).join('') + '</ul>';
+    h += '<h2 class="gh">' + esc(g.g) + '</h2><ul class="plist">' + items.map(p => { const T = typeOf(p.type), os = placeOpen(p); return '<li><button data-place="' + esc(p.id) + '"><span class="tdot" style="--c:' + T.c + '">' + T.i + '</span><span class="pc"><b>' + esc(p.title) + (S.fav[p.id] ? ' <i class="star">★</i>' : '') + (S.hotel === p.id ? ' <i class="tag">우리 숙소</i>' : '') + '</b><em>' + esc(p.sub || '') + '</em>' + (os ? '<span class="chips">' + chip(esc(os.txt), os.unk ? 'dim' : os.open ? 'ok' : 'no') + '</span>' : '') + '</span><span class="chev">›</span></button></li>'; }).join('') + '</ul>';
   });
   if (!n) h += '<p class="empty">' + (f === 'fav' ? '아직 찜한 곳이 없어요. 장소를 열고 ★ 찜을 눌러 보세요.' : '해당하는 곳이 없어요.') + '</p>';
   return h;
@@ -33,11 +33,11 @@ function openPlace(id) {
   const p0 = placeById(id); if (!p0) return;
   const p = Object.assign({}, p0, { ja: (window.JA || {})[id], cost: (window.COST || {})[id] }), T = typeOf(p.type), os = placeOpen(p);
   const cs = [];
-  if (os) cs.push(chip('지금 ' + esc(os.txt), os.open ? 'ok' : 'no'));
+  if (os) cs.push(chip('지금 ' + esc(os.txt), os.unk ? 'dim' : os.open ? 'ok' : 'no'));
   if (p.hours) cs.push(chip('🕘 ' + esc(hoursText(p.hours))));
   if (p.cost > 0) cs.push(chip('1인 약 ' + yen(p.cost)));
   if (p.check) cs.push(chip('가기 전에 다시 확인하세요', 'dim'));
-  const body = openSheet((p.wiki ? '<div class="photo" data-wiki="' + esc(p.wiki) + '"></div>' : '') + '<p class="kicker" style="color:' + T.c + '">' + T.i + ' ' + T.k + '</p><h2>' + esc(p.title) + '</h2>' + (p.sub ? '<p class="sub">' + esc(p.sub) + '</p>' : '') + (cs.length ? '<div class="chips">' + cs.join('') + '</div>' : '') + (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') + actionRow(p) +
+  const body = openSheet((p.wiki ? '<div class="photo" data-wiki="' + esc(p.wiki) + '"></div>' : '') + '<p class="kicker" style="color:' + T.c + '">' + T.i + ' ' + T.k + '</p><h2>' + esc(p.title) + '</h2>' + (p.sub ? '<p class="sub">' + esc(p.sub) + '</p>' : '') + (cs.length ? '<div class="chips">' + cs.join('') + '</div>' : '') + (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') + (p.hours ? verifyHtml(p.hours.v, '영업시간') : '') + actionRow(p) +
     '<div class="row wide"><button class="btn" id="favBtn">' + (S.fav[id] ? '★ 찜 해제' : '☆ 찜하기') + '</button>' + (p.type === 'hotel' ? '<button class="btn pri" id="hotelBtn">' + (S.hotel === id ? '우리 숙소 해제' : '우리 숙소로 정하기') + '</button>' : '') + '<button class="btn" data-ask="' + esc(p.title + '에 대해 알려줘. 우리 일정 중 언제 가면 좋을지도 추천해줘.') + '">✨ AI에게 물어보기</button></div>' +
     (p.type === 'hotel' ? '' : '<section class="box"><h3>일정에 추가</h3><form id="addPlace" class="inl"><select name="day">' + TRIP.days.map((d, i) => '<option value="' + i + '"' + (i === curDay ? ' selected' : '') + '>' + (i + 1) + '일차 ' + md(d.date) + '</option>').join('') + '</select><input name="time" type="time" value="15:00" required><button class="btn pri">추가</button></form></section>') + phrasesHtml(p));
   body.dataset.pid = id;

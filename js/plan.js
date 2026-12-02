@@ -39,14 +39,14 @@ VIEWS.plan = {
     if (issues.length) h += '<details class="issues"><summary>⚠️ 확인할 점 ' + issues.length + '개</summary><ul>' + issues.map(x => '<li><button data-open="' + esc(x.id) + '"><b>' + esc(x.time + ' ' + x.title) + '</b>' + esc(x.msg) + '</button></li>').join('') + '</ul></details>';
 
     let nowDone = false;
-    h += '<ol class="tl">' + items.map((it, i) => {
+    h += stayLegHtml(day, items, 'start') + '<ol class="tl">' + items.map((it, i) => {
       const T = typeOf(it.type), t = toMin(it.time), nx = items[i + 1];
       const past = day.date < jstDate() || (isToday && nx && toMin(nx.time) <= m), cur = isToday && t <= m && (!nx || toMin(nx.time) > m);
       let s = '';
       if (isToday && !nowDone && t > m) { nowDone = true; s += '<li class="tl-now"><span>지금 ' + fmt(m) + '</span></li>'; }
       s += '<li class="tl-i' + (past ? ' past' : '') + (cur ? ' cur' : '') + (isMove(it.type) ? ' mv' : '') + '"><button data-open="' + esc(it.id) + '"><span class="tl-t">' + esc(it.time) + '</span><span class="tdot" style="--c:' + T.c + '">' + T.i + '</span><span class="tl-c"><small style="color:' + T.c + '">' + T.k + (cur ? ' · 지금' : '') + (it.edited || it.mine ? ' · 내가 바꿈' : '') + '</small><b>' + esc(it.title) + '</b>' + (it.place || it.sub ? '<em>' + esc(it.place || it.sub) + '</em>' : '') + '<span class="chips">' + itemChips(it, day, isToday, m) + '</span></span></button></li>';
       return s;
-    }).join('') + '</ol>';
+    }).join('') + '</ol>' + stayLegHtml(day, items, 'end');
 
     const del = dayRawItems(day).filter(it => S.deleted[it.id]).length;
     h += '<div class="row wide"><button class="btn" id="addItem">+ 일정 추가</button>' + (isToday ? '<button class="btn" id="lateBtn">늦어졌어요</button>' : '') + '<button class="btn" data-ask="' + (curDay + 1) + '일차(' + md(day.date) + ') 일정을 한눈에 요약하고, 미리 알아 둘 주의점을 알려줘.">✨ AI 요약</button></div>' + (del ? '<button class="lnk blk" id="undel">지운 일정 ' + del + '개 되돌리기</button>' : '');
@@ -108,6 +108,7 @@ function openItem(id) {
   if (it.note) h += '<p class="desc">' + esc(it.note) + '</p>';
   const flt = it.type === 'flight' && /([A-Z]{2})(\d{3,4})/.exec(it.sub + ' ' + it.title);
   h += actionRow(it, flt ? '<a class="act" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + flt[0] + '+운항"><i>🛫</i>실시간<br>운항</a>' : '');
+  if (it.type === 'hotel' && window.STAY && !it.mine) h += '<div class="row wide"><button class="btn pri" data-go="more" data-arg="stay">🏨 우리 숙소 정보 보기</button></div>';
   h += rideHtml(it, day);
   if (raw && raw.options && raw.options.length > 1) h += '<section class="box"><h3>가게 후보 · 눌러서 바꾸기</h3><div class="opts">' + raw.options.map((o, i) => { const s = o.hours ? openState(o.hours, toMin(it.time), day.date) : null, c = (window.COST || {})[raw.id + '#' + i]; return '<button data-opt="' + i + '" class="' + (i === (it.optIdx || 0) ? 'on' : '') + '"><b>' + esc(o.name) + '</b>' + (o.note && i !== (it.optIdx || 0) ? '<span class="nt">' + esc(o.note) + '</span>' : '') + '<span class="chips">' + (s ? chip(esc(s.txt), s.open ? 'ok' : 'no') : '') + (c ? chip('1인 ' + yen(c)) : '') + '</span></button>'; }).join('') + '</div></section>';
   if (it.tips && it.tips.length) h += '<section class="box"><h3>꿀팁</h3><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>';

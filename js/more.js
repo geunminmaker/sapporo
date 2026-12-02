@@ -1,6 +1,7 @@
 /* 더보기: 가볼 곳 · 지갑 · 체크리스트 · 일본어 · 여행 정보 · 비상 · 설정 */
 'use strict';
 const MORE = [
+  ['stay', '🏨', '우리 숙소', '삿포로 뷰 호텔 오도리 공원 · 예약 내용 · 가는 법 · 주변'],
   ['places', '🧭', '가볼 곳', '일정에 없지만 넣을 만한 곳 60여 곳'],
   ['wallet', '💴', '지갑', '환율 · 미리 결제 · 지출 기록 · 정산'],
   ['check', '✅', '체크리스트', '출발 전 할 일 · 짐 · 먹킷리스트'],
@@ -28,6 +29,7 @@ function placesHtml() {
   return h;
 }
 function openPlace(id) {
+  if (window.STAY && id === STAY.id) { closeSheet(); go('more', 'stay'); return; }
   const p0 = placeById(id); if (!p0) return;
   const p = Object.assign({}, p0, { ja: (window.JA || {})[id], cost: (window.COST || {})[id] }), T = typeOf(p.type), os = placeOpen(p);
   const cs = [];
@@ -54,9 +56,9 @@ function walletHtml() {
   let h = backBar('지갑');
   h += '<section class="card"><div class="card-h"><h2>환율 계산기</h2><span class="muted">' + (rateLive ? '<span class="livedot"></span>' + (rateDate ? md(rateDate) + ' 기준' : '실시간') : '기본값') + '</span></div><div class="fx"><label><span>엔 ¥</span><input id="fxY" type="number" inputmode="numeric" placeholder="1000"></label><span class="eq">=</span><label><span>원 ₩</span><input id="fxW" type="number" inputmode="numeric" placeholder="' + Math.round(rate * 1000) + '"></label></div><p class="hint">¥100 = ' + won(rate * 100) + ' · 유럽중앙은행 기준 환율이라 카드·환전소 환율과 조금 달라요.</p></section>';
 
-  h += '<section class="card"><div class="card-h"><h2>전체 경비 한눈에</h2></div><div class="stat3"><div><small>미리 결제</small><b>' + won(pre) + '</b><em>1인 ' + won(pre / 2) + '</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>합계 (숙소 제외)</small><b>' + won(pre + est * rate) + '</b><em>1인 약 ' + won((pre + est * rate) / 2) + '</em></div></div>' +
+  h += '<section class="card"><div class="card-h"><h2>전체 경비 한눈에</h2></div><div class="stat3"><div><small>미리 결제</small><b>' + won(pre) + '</b><em>1인 ' + won(pre / 2) + '</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>숙소 (현장 결제)</small><b>' + yen(STAY.price.jpy) + '</b><em>약 ' + won(STAY.price.krw) + ' · ' + md(STAY.price.fxDate) + ' 환율 · 4박</em></div><div><small>합계 (숙소 포함)</small><b>' + won(pre + STAY.price.krw + est * rate) + '</b><em>1인 약 ' + won((pre + STAY.price.krw + est * rate) / 2) + '</em></div></div>' +
     '<details class="fold in"><summary><h3>미리 결제한 내역</h3><span><b>' + won(pre) + '</b></span></summary><ul class="rows">' + PREPAID.rows.map(r => '<li><div><span class="w">' + esc(r.t) + '<small>' + esc(r.d) + ' · ' + won(r.unit) + ' × ' + r.n + '명</small></span><b>' + won(r.unit * r.n) + '</b></div></li>').join('') + '</ul><p class="hint">' + md(PREPAID.asOf) + ' 기준 · 전부 결제 완료. 아직 결제 전: ' + esc(PREPAID.todo.join(', ')) + '</p></details>' +
-    '<details class="fold in" open><summary><h3>날짜별 현지 예상</h3><span><b>' + yen(est) + '</b></span></summary><ul class="rows">' + TRIP.days.map((d, i) => { const e = dayEstimate(d), a = expSum(d.date); return '<li><button data-go="plan" data-arg="' + (i + 1) + '"><span class="t">' + md(d.date) + '</span><span class="w">' + esc(d.title) + (a ? '<small>실제 ' + yen(a) + '</small>' : '') + '</span><b>' + yen(e) + '</b></button></li>'; }).join('') + '</ul><p class="hint">두 사람 합계, 쇼핑·기념품·숙소 제외. 2025~26년 가격 기준 어림값이에요.</p></details></section>';
+    '<details class="fold in" open><summary><h3>날짜별 현지 예상</h3><span><b>' + yen(est) + '</b></span></summary><ul class="rows">' + TRIP.days.map((d, i) => { const e = dayEstimate(d), a = expSum(d.date); return '<li><button data-go="plan" data-arg="' + (i + 1) + '"><span class="t">' + md(d.date) + '</span><span class="w">' + esc(d.title) + (a ? '<small>실제 ' + yen(a) + '</small>' : '') + '</span><b>' + yen(e) + '</b></button></li>'; }).join('') + '</ul><p class="hint">두 사람 합계, 쇼핑·기념품·숙소 제외(숙소는 위에 따로). 2025~26년 가격 기준 어림값이에요.</p></details></section>';
 
   h += '<section class="card"><div class="card-h"><h2>지출 기록</h2><span class="muted">합계 ' + yen(spent) + '</span></div><form id="exForm" class="form"><div class="inl"><span class="yen">¥</span><input name="jpy" type="number" inputmode="numeric" placeholder="금액" required><select name="cat">' + EX_CATS.map(c => '<option>' + c + '</option>').join('') + '</select></div><input name="t" maxlength="40" placeholder="어디서 (예: 다루마 징기스칸)"><div class="inl"><select name="who" aria-label="누가 냈나요">' + ['근민', '호원'].map(w => '<option' + (S.lastWho === w ? ' selected' : '') + '>' + w + '</option>').join('') + '</select><select name="pay" aria-label="결제 수단">' + ['현금', '카드'].map(w => '<option' + (S.lastPay === w ? ' selected' : '') + '>' + w + '</option>').join('') + '</select><label class="ck sm"><input type="checkbox" name="split" checked><span>반반</span></label><button class="btn pri">기록</button></div></form>';
   if (S.exp.length) {
@@ -124,7 +126,8 @@ function setHtml() {
 VIEWS.more = {
   render(arg) {
     const el = $('#v-more');
-    if (arg === 'places') el.innerHTML = placesHtml();
+    if (arg === 'stay') { el.innerHTML = stayHtml(); hydratePhotos(el); drawStayMap(); }
+    else if (arg === 'places') el.innerHTML = placesHtml();
     else if (arg === 'wallet') el.innerHTML = walletHtml();
     else if (arg === 'check') el.innerHTML = checkHtml();
     else if (arg === 'ja') el.innerHTML = jaHtml();

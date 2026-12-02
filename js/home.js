@@ -76,6 +76,7 @@ VIEWS.home = {
 
     h += locCardHtml();
     h += weatherCardHtml();
+    if (ph !== 'after') h += jrCardHtml();
 
     if (ph !== 'after') {
       const due = dueLeft();

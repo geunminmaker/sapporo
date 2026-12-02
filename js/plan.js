@@ -23,6 +23,7 @@ VIEWS.plan = {
 
     h += '<section class="dayhead"><p class="kicker">' + (curDay + 1) + '일차 · ' + md(day.date) + '(' + dayOf(day.date) + ')' + (pi ? ' · ' + esc(pi.label) : '') + '</p><h1>' + esc(day.title) + '</h1>';
     h += '<div class="wxrow"><span class="wxi">' + w.icon + '</span><div><b>' + w.hi + '° / ' + w.lo + '°</b><span>' + esc((TRIP.normals[day.area.key] || {}).name || '') + ' · ' + esc(w.txt) + (w.w ? (w.w.snow > 0 ? ' · 눈 ' + w.w.snow.toFixed(0) + 'cm' : '') + (w.w.sunset ? ' · 해 지는 시각 ' + w.w.sunset : '') : ' (예보는 16일 전부터)') + '</span><em>👕 ' + esc(clothes(w.lo)) + '</em></div></div>';
+    { const bad = jrBad(day); if (bad.length) h += '<p class="alert">🔴 JR 공식 운행정보: ' + esc(bad.join(' · ')) + '에 운휴·30분 이상 지연·운전 보류가 있어요. 열차 일정을 눌러 내용을 확인하세요.</p>'; }
     if (w.w && w.w.storm) h += '<p class="alert">⚠️ ' + esc(w.w.reasons.join(' · ')) + ' 예보예요.' + (TRIP.planB[day.id] ? '' : ' 이동 전에 운행 정보를 꼭 확인하세요.') + '</p>';
     else if (w.w && w.w.ice) h += '<p class="alert soft">🧊 낮에 녹았다가 밤에 얼어요. 빙판길 조심하세요.</p>';
     if (choices.length) {
@@ -82,6 +83,7 @@ function rideHtml(it, day) {
   if (r.platform) rows.push(['타는 곳', r.platform]);
   if (r.freq) rows.push(['운행', r.freq + '분 간격 · 첫차 ' + r.first + ' · 막차 ' + r.last]);
   let h = '<section class="box"><h3>이동 정보</h3><dl class="kv">' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+  const jk = jrKeysOfLine(r.line); if (jk.length) h += '<h4 class="jr-h">JR 공식 운행정보 (실시간)</h4>' + jrBlockHtml(day, jk);
   if (deps.length) h += '<p class="deps"><small>' + (isToday ? '다음 출발' : '예정 시각 근처 출발') + ' (시간표 간격으로 추정)</small>' + deps.map((d, i) => '<b class="' + (i ? '' : 'first') + '">' + fmt(d) + (isToday && !i ? ' <em>' + dur(d - jstMin()) + ' 뒤</em>' : '') + '</b>').join('') + '</p>';
   const off = r.official && TRIP.links[r.official];
   h += '<div class="row">' + (r.from && r.to ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(r.to, r.from, r.mode === 'walk' ? 'walking' : 'transit') + '">실제 경로·시각표 (구글 지도)</a>' : '') + (off ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(off) + '">JR 실시간 운행 정보</a>' : '') + '</div></section>';

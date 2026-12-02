@@ -30,7 +30,7 @@ function tick() {
   if (tripPhase() === 'during' && idle() && (route.v === 'home' || route.v === 'plan')) rerender();
 }
 async function refreshLive(force) {
-  await Promise.all([loadWeather(force), loadRate(), locPull()]);
+  await Promise.all([loadWeather(force), loadRate(), locPull(), loadJR(force)]);
   tickTop();
   if (idle() && route.v !== 'map') rerender();
 }
@@ -41,6 +41,7 @@ async function refreshLive(force) {
   if (PREVIEW) { const b = $('#pvBar'); b.hidden = false; b.innerHTML = '미리 보기 중 · ' + esc(PREVIEW.raw.replace('T', ' ')) + ' <button id="pvOff">끄기</button>'; }
   // 저장해 둔 날씨를 먼저 보여 주고, 뒤에서 새로 받아요
   Object.keys(AREAS).forEach(k => { const j = cache.get('wx.' + k); if (j) ingestWeather(k, j); });
+  { const j = cache.get('jr'); if (j) { jr.d = j; jr.at = j.fetchedAt ? Date.parse(j.fetchedAt) : null; } }
   const age = cache.age('wx.sapporo'); if (age != null) wx.at = Date.now() - age;
   window.addEventListener('hashchange', () => { if (/^#(k|key|s)=/.test(location.hash)) handleHash(); else renderRoute(); });
   if (/^#(k|key|s)=/.test(location.hash)) await handleHash();
@@ -48,6 +49,7 @@ async function refreshLive(force) {
   refreshLive();
   setInterval(tick, 15e3);
   setInterval(() => refreshLive(), 15 * 60e3);
+  setInterval(() => { if (!document.hidden) loadJR().then(() => { if (idle() && (route.v === 'home' || route.v === 'plan')) rerender(); }); }, 5 * 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); locPush(true); locPull(true).then(() => { if (idle() && route.v === 'home') rerender(); }); if ((cache.age('wx.sapporo') || 1e12) > 10 * 60e3) refreshLive(); } });
   window.addEventListener('online', () => refreshLive(true));
   geo.subs.push(() => { if (idle() && route.v === 'home') rerender(); });

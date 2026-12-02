@@ -116,3 +116,80 @@ function hydratePhotos(root) {
     else if (box.classList.contains('photo')) box.remove();
   });
 }
+
+/* ---------- JR 홋카이도 공식 운행정보 ----------
+   GitHub Actions(.github/workflows/jr-status.yml)가 10분마다 JR 홋카이도 공식 JSON을 받아 jr-data 브랜치에 올려요.
+   여기서는 그 파일을 읽기만 해요. 공식 정보의 날짜(12/2 같은)가 일정 날짜와 맞을 때만 그날 상태로 보여 줘요. */
+const JR_URL = 'https://raw.githubusercontent.com/geunminmaker/sapporo/jr-data/jr.json';
+const JR_PAGE = 'https://www3.jrhokkaido.co.jp/webunkou/';
+const JR_LINES = { airport: ['spo', '쾌속 에어포트'], express: ['spo', '특급 (삿포로 근교)'], expressN: ['dohoku', '특급 (도호쿠)'], furano: ['dohoku', '후라노선'] };
+const jr = { d: null, at: null, err: false };
+async function loadJR(force) {
+  let j = force ? null : cache.get('jr', 4 * 60e3);
+  if (!j) {
+    try { const r = await fetch(JR_URL + '?t=' + Math.floor(Date.now() / 120e3), { cache: 'no-store' }); if (!r.ok) throw 0; j = await r.json(); cache.set('jr', j); jr.err = false; }
+    catch (e) { j = cache.get('jr'); jr.err = true; }
+  }
+  jr.d = j; jr.at = j && j.fetchedAt ? Date.parse(j.fetchedAt) : null;
+}
+const jrStale = () => !jr.at || Date.now() - jr.at > 45 * 60e3;
+/* 공식 정보에서 그 날짜(YYYY-MM-DD)의 데이터. 오늘·내일만 있어요 */
+function jrDay(area, date) {
+  const a = jr.d && jr.d.areas && jr.d.areas[area]; const k = a && (a.ko && !a.ko.error ? a.ko : a.ja); if (!k) return null;
+  const want = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
+  for (const w of ['today', 'tomorrow']) if (k[w] && k[w].date === want) return Object.assign({ which: w, time: k.time }, k[w]);
+  return null;
+}
+function jrLineState(key, date) {
+  const [area, label] = JR_LINES[key], d = jrDay(area, date); if (!d) return null;
+  const s = d.lines[key === 'expressN' ? 'express' : key];
+  return { label, s, time: d.time, which: d.which };
+}
+const JR_S = { 0: ['ok', '🟢', '운휴·지연 정보 없음'], 1: ['bad', '🔴', '운휴·30분 이상 지연·운전 보류 있음'], 2: ['off', '⚪', '서비스 시간 외'] };
+/* 그날 일정이 쓰는 JR 노선 */
+function jrKeysOfLine(l) {
+  const ks = []; l = l || ''; if (!/JR/.test(l)) return ks;
+  if (/에어포트/.test(l)) ks.push('airport'); if (/특급/.test(l)) ks.push('express', 'expressN'); if (/후라노/.test(l)) ks.push('furano');
+  return ks;
+}
+function jrKeysOf(day) {
+  const ks = new Set();
+  dayItems(day).forEach(it => jrKeysOfLine(it.ride && it.ride.line).forEach(k => ks.add(k)));
+  return [...ks];
+}
+/* 그날 우리 노선 중 운휴·지연이 있는지 */
+function jrBad(day) { return jrKeysOf(day).map(k => jrLineState(k, day.date)).filter(r => r && r.s === 1).map(r => r.label); }
+function jrNotes(date, areas) {
+  const out = [], seen = new Set();
+  areas.forEach(a => { const d = jrDay(a, date); (d && d.notes || []).forEach(n => { const k = n.title + n.text; if (!seen.has(k)) { seen.add(k); out.push(n); } }); });
+  return out;
+}
+function jrFoot() {
+  const t = jr.d && jr.d.areas && jr.d.areas.spo && jr.d.areas.spo.ko && jr.d.areas.spo.ko.time;
+  return '<p class="jr-foot">출처: <a href="' + JR_PAGE + '" target="_blank" rel="noopener">JR 홋카이도 공식 운행정보</a>' + (t ? ' · ' + esc(t) : '') + (jr.at ? ' · 앱이 받은 때 ' + agoText(jr.at) : '') + '</p>' +
+    (jrStale() ? '<p class="alert">⚠️ 받은 지 오래된 정보예요' + (jr.err ? ' (지금 연결이 안 돼요)' : '') + '. 타기 전에 공식 운행정보를 직접 확인하세요.</p>' : '');
+}
+/* 일정 날짜 하나에 대한 JR 상태 블록. 공식 정보에 그 날짜가 없으면(오늘·내일이 아니면) 안내만 */
+function jrBlockHtml(day, keys) {
+  keys = keys || jrKeysOf(day); if (!keys.length) return '';
+  if (!jr.d) return '<div class="jr"><p class="muted">JR 운행정보를 아직 못 받았어요.</p><p class="jr-foot"><a href="' + JR_PAGE + '" target="_blank" rel="noopener">JR 홋카이도 공식 운행정보 열기</a></p></div>';
+  const rows = keys.map(k => jrLineState(k, day.date)).filter(Boolean);
+  if (!rows.length) return '<div class="jr"><p class="muted">JR 공식 운행정보는 오늘·내일 것만 나와요. ' + md(day.date) + ' 정보는 전날부터 여기에 떠요.</p><p class="jr-foot"><a href="' + JR_PAGE + '" target="_blank" rel="noopener">JR 홋카이도 공식 운행정보 열기</a></p></div>';
+  const notes = jrNotes(day.date, [...new Set(keys.map(k => JR_LINES[k][0]))]);
+  return '<div class="jr"><ul class="jr-l">' + rows.map(r => { const S2 = JR_S[r.s] || JR_S[2]; return '<li class="' + S2[0] + '"><span>' + S2[1] + '</span><b>' + esc(r.label) + '</b><em>' + S2[2] + '</em></li>'; }).join('') + '</ul>' +
+    notes.map(n => '<p class="jr-n">' + (n.title ? '<b>' + esc(n.title) + '</b> ' : '') + esc(n.text) + (n.time ? ' <small>(' + esc(n.time) + ')</small>' : '') + '</p>').join('') + jrFoot() + '</div>';
+}
+/* 홈 카드: 지금 JR 홋카이도 전체(삿포로 근교·도호쿠) + 여행 날이면 우리 노선 */
+function jrCardHtml() {
+  if (!jr.d) return '';
+  const today = jstDate(), td = TRIP.days.find(d => d.date === today), tm = TRIP.days.find(d => d.date === new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10));
+  let h = '<section class="card"><div class="card-h"><h2>🚆 JR 운행정보</h2><span class="muted">실시간 · 공식</span></div>';
+  const shown = new Set();
+  [td, tm].forEach((d, i) => { if (d && jrKeysOf(d).length) jrNotes(d.date, [...new Set(jrKeysOf(d).map(k => JR_LINES[k][0]))]).forEach(n => shown.add(n.title + n.text)); });
+  [td, tm].forEach((d, i) => { if (d && jrKeysOf(d).length) h += '<h3 class="jr-h">' + (i ? '내일' : '오늘') + ' ' + md(d.date) + ' 우리 열차</h3>' + jrBlockHtml(d).replace(/<p class="jr-foot">[\s\S]*$/, '</div>'); });
+  const areaRow = (key, label) => { const d = jrDay(key, today); if (!d) return ''; const S2 = JR_S[d.area] || JR_S[2]; return '<li class="' + S2[0] + '"><span>' + S2[1] + '</span><b>' + label + '</b><em>' + S2[2] + '</em></li>'; };
+  h += '<h3 class="jr-h">지금 지역 전체</h3><ul class="jr-l">' + areaRow('spo', '삿포로 근교') + areaRow('dohoku', '도호쿠 (아사히카와·비에이)') + '</ul>';
+  const ns = jrNotes(today, ['spo', 'dohoku']).filter(n => !shown.has(n.title + n.text));
+  h += ns.map(n => '<p class="jr-n">' + (n.title ? '<b>' + esc(n.title) + '</b> ' : '') + esc(n.text) + '</p>').join('');
+  return h + jrFoot() + '</section>';
+}

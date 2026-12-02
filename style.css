@@ -324,3 +324,14 @@ body[data-view="ai"] main{padding-bottom:calc(170px + env(safe-area-inset-bottom
 .leg .btn{flex:none}
 .acts.acts5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.acts5 .act{padding:10px 2px;font-size:.75rem}
 .row.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.row.three .btn{padding:10px 6px}
+/* JR 공식 운행정보 */
+.jr-h { font-size: .95rem; margin: .9rem 0 .35rem; }
+.jr-l { list-style: none; margin: .3rem 0; padding: 0; display: grid; gap: .35rem; }
+.jr-l li { display: grid; grid-template-columns: 1.4rem auto 1fr; gap: .45rem; align-items: baseline; padding: .5rem .65rem; border-radius: 10px; background: var(--soft, rgba(127,127,127,.08)); }
+.jr-l li b { white-space: nowrap; }
+.jr-l li em { font-style: normal; text-align: right; font-size: .9rem; }
+.jr-l li.bad { background: rgba(220, 38, 38, .12); }
+.jr-l li.bad em { color: #dc2626; font-weight: 700; }
+.jr-n { margin: .4rem 0; padding: .5rem .65rem; border-left: 3px solid #dc2626; background: rgba(220, 38, 38, .06); border-radius: 6px; font-size: .92rem; line-height: 1.5; }
+.jr-foot { font-size: .8rem; color: var(--muted, #888); margin: .45rem 0 0; }
+@media (max-width: 380px) { .jr-l li { grid-template-columns: 1.4rem 1fr; } .jr-l li em { grid-column: 2; text-align: left; } }

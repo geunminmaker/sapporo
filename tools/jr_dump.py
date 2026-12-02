@@ -17,4 +17,7 @@ for p in pages:
         u = urllib.parse.urljoin(p, m.decode('utf8', 'ignore'))
         if 'jrhokkaido' in u and u not in seen:
             seen.add(u); open('raw/' + re.sub(r'[^a-zA-Z0-9.]', '_', u[8:])[:150], 'wb').write(get(u))
+B='https://www3.jrhokkaido.co.jp/webunkou/json/'
+for j in ['area/area_01.json','area/area_04.json','area/area_01_kr.json','area/area_04_kr.json','master/senku_name_master.json','top/top.json','top/top_kr.json','map/eikyo_map_status.json']:
+    open('raw/json_'+j.replace('/','_'),'wb').write(get(B+j))
 print('\n'.join(sorted(os.listdir('raw'))))

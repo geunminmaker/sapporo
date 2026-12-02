@@ -125,6 +125,7 @@ function followingText(node, from) {
   return t.slice(0, 24);
 }
 function annotateYen(root) {
+  root.querySelectorAll && root.querySelectorAll('.krw + .krw').forEach(k => k.remove());
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.nodeValue.indexOf('¥') < 0 || !n.parentNode || SKIP_TAGS.test(n.parentNode.nodeName) || (n.parentNode.closest && n.parentNode.closest('.krw,[contenteditable],.nokrw'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const list = []; while (w.nextNode()) list.push(w.currentNode);
   list.forEach(node => {

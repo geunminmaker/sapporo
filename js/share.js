@@ -55,12 +55,13 @@ function locCardHtml() {
   if (!aiKey()) return '<section class="card"><div class="card-h"><h2>두 사람 위치</h2></div><p class="desc">위치 공유는 <b>초대 링크</b>로 앱을 열어야 쓸 수 있어요. 근민에게 받은 초대 링크로 다시 열거나, 더보기 → 설정에서 초대 코드를 넣어 주세요.</p></section>';
   let h = '<section class="card"><div class="card-h"><h2>두 사람 위치</h2><button class="lnk" id="locRefresh">새로 고침</button></div><ul class="rows loc">';
   h += Object.keys(WHO).map(k => {
-    const x = shared[k], mine = k === me;
-    if (!x) return '<li><div><span class="tdot sm" style="--c:#8a94a3">📍</span><span class="w"><b>' + WHO[k] + (mine ? ' (나)' : '') + '</b><small>' + (mine ? '아직 공유 전이에요. 아래 버튼을 눌러 주세요' : '아직 위치를 올리지 않았어요 · ' + WHO[k] + ' 휴대폰에서 공유를 켜야 해요') + '</small></span></div></li>';
+    const mine = k === me, live = mine && geo.pos && (!shared[k] || geo.pos.t > shared[k].t) ? geo.pos : null, x = live || shared[k];
+    if (live) return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + x.lat + ',' + x.lon + '" target="_blank" rel="noopener"><span class="tdot sm" style="--c:' + (k === 'gm' ? '#2456e6' : '#cf3f86') + '">📍</span><span class="w"><b>' + WHO[k] + ' (나)</b> · ' + esc(nearName(x.lat, x.lon)) + '<small class="okc">' + agoText(x.t) + ' · 이 휴대폰 GPS' + (S.ui.shareLoc ? (locErr ? '' : ' · 가족에게도 보여요') : '') + '</small>' + (S.ui.shareLoc ? '' : '<small class="hot">가족에게는 아직 안 보여요 · 아래 파란 버튼을 눌러 공유를 켜 주세요</small>') + '</span><span class="chev">›</span></a></li>';
+    if (!x) return '<li><div><span class="tdot sm" style="--c:#8a94a3">📍</span><span class="w"><b>' + WHO[k] + (mine ? ' (나)' : '') + '</b><small>' + (mine ? '아직 공유 전이에요. 아래 파란 버튼을 눌러 주세요' : '아직 위치를 올리지 않았어요 · ' + WHO[k] + ' 휴대폰에서 공유를 켜야 해요') + '</small></span></div></li>';
     const old = Date.now() - x.t > 30 * 60e3;
-    return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + x.lat + ',' + x.lon + '" target="_blank" rel="noopener"><span class="tdot sm" style="--c:' + (k === 'gm' ? '#2456e6' : '#cf3f86') + '">📍</span><span class="w"><b>' + WHO[k] + (mine ? ' (나)' : '') + '</b> · ' + esc(nearName(x.lat, x.lon)) + '<small class="' + (old ? '' : 'okc') + '">' + agoText(x.t) + ' 위치' + (old ? ' · ' + WHO[k] + ' 휴대폰에서 앱을 열면 새로 올라와요' : '') + '</small></span><span class="chev">›</span></a></li>';
+    return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + x.lat + ',' + x.lon + '" target="_blank" rel="noopener"><span class="tdot sm" style="--c:' + (k === 'gm' ? '#2456e6' : '#cf3f86') + '">📍</span><span class="w"><b>' + WHO[k] + (mine ? ' (나)' : '') + '</b> · ' + esc(nearName(x.lat, x.lon)) + '<small class="' + (old ? '' : 'okc') + '">' + agoText(x.t) + ' 위치' + (old ? ' · ' + WHO[k] + (mine && !S.ui.shareLoc ? ' 위치 · 이 휴대폰은 공유가 꺼져 있어요. 아래 파란 버튼을 눌러 주세요' : ' 휴대폰에서 앱을 열고 공유를 켜 두면 새로 올라와요') : '') + '</small></span><span class="chev">›</span></a></li>';
   }).join('') + '</ul>';
-  const a = shared.gm, b = shared.hw;
+  const pick = k => k === me && geo.pos && (!shared[k] || geo.pos.t > shared[k].t) ? geo.pos : shared[k], a = pick('gm'), b = pick('hw');
   if (a && b) { const d = distKm(a.lat, a.lon, b.lat, b.lon); h += '<p class="hint">두 사람 사이 거리: ' + (d < 0.1 ? '같은 곳에 있어요' : d < 1 ? '약 ' + Math.round(d * 100) * 10 + 'm' : '약 ' + d.toFixed(1) + 'km') + '</p>'; }
   if (me) h += '<div class="row wide"><button class="btn ' + (S.ui.shareLoc ? '' : 'pri') + '" id="locToggle">' + (S.ui.shareLoc ? WHO[me] + ' 위치 공유 끄기' : '📍 ' + WHO[me] + ' 위치 가족과 공유하기') + '</button></div>' + (S.ui.shareLoc ? '<p class="hint' + (locErr || geo.err ? ' hot' : '') + '">' + (locErr || (geo.err && !geo.pos ? geo.err : '이 휴대폰은 <b>' + WHO[me] + '</b>(으)로 위치를 올려요. 앱을 열어 둔 동안만 올라가요.' + (locLastPush ? ' 마지막으로 올림: ' + agoText(locLastPush.t) : ''))) + '</p>' : '');
   else h += '<p class="lbl" style="margin-top:12px">이 휴대폰은 누구 건가요? (위치를 올리려면 골라 주세요)</p><div class="seg">' + [['gm', '근민'], ['hw', '호원'], ['', '가족 (보기만)']].map(([k, t]) => '<button data-me="' + k + '" class="' + (k === '' ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
@@ -68,7 +69,7 @@ function locCardHtml() {
 }
 document.addEventListener('click', async e => {
   const t = e.target; let b;
-  if (t.closest('#locRefresh')) { toast('위치를 확인하는 중…'); await locPull(true); rerender(); return; }
+  if (t.closest('#locRefresh')) { toast('위치를 확인하는 중…'); if (S.ui.me) await geoStart(); const ok = locOn() ? await locPush(true) : null; await locPull(true); rerender(); toast(locOn() ? (ok ? '내 위치를 올리고 새로 받았어요' : (locErr || '위치를 올리지 못했어요')) : S.ui.me && geo.pos ? '내 위치를 새로 잡았어요 (공유는 꺼져 있어요)' : geo.err || '새로 받았어요'); return; }
   if (t.closest('#locToggle')) {
     if (S.ui.shareLoc) { delete S.ui.shareLoc; save(); rerender(); toast('위치 공유를 껐어요'); return; }
     toast('위치를 찾는 중…'); const p = geo.pos || await geoStart();

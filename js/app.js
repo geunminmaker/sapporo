@@ -55,5 +55,5 @@ async function refreshLive(force) {
   geo.subs.push(() => { if (idle() && route.v === 'home') rerender(); });
   setInterval(() => { if (!document.hidden) { locPush(); if (route.v === 'home') locPull().then(() => { if (idle() && route.v === 'home') rerender(); }); } }, 60e3);
   if (S.ui.geo && navigator.permissions) { try { const p = await navigator.permissions.query({ name: 'geolocation' }); if (p.state === 'granted') geoStart(); else if (locOn()) geoStart(); } catch (e) {} }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {}); let hadCtl = !!navigator.serviceWorker.controller, reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !reloaded) { reloaded = true; location.reload(); } hadCtl = true; }); }
 })();

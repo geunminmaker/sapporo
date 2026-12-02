@@ -11,12 +11,13 @@ function wxLine(day) {
 function statusText() {
   const ph = tripPhase(), nn = nowNext();
   const head = '[삿포로 여행] ' + md(jstDate()) + '(' + dayOf(jstDate()) + ') ' + fmt(jstMin()) + ' 일본 시각';
-  if (ph === 'before') return head + '\n출발까지 ' + daysBetween(jstDate(), TRIP.start) + '일 남았어요. 1/23(토) 14:10 김해 출발 → 16:40 삿포로 도착 예정이에요.\n일정 보기: ' + location.origin + location.pathname;
+  if (ph === 'before') return head + '\n출발까지 ' + daysBetween(jstDate(), TRIP.start) + '일 남았어요. 1/23(토) 14:10 김해 출발 → 16:40 삿포로 도착 예정이에요.\n' + (window.STAY ? '숙소: ' + STAY.name + ' (1/23~1/27 4박)\n' : '') + '일정 보기: ' + location.origin + location.pathname;
   if (ph === 'after') return head + '\n삿포로 여행 잘 다녀왔어요!';
   const L = [head + ' · ' + (nn.i + 1) + '일차'];
   if (nn.cur) L.push('지금: ' + nn.cur.title + (nn.cur.place ? ' (' + nn.cur.place + ')' : ''));
   if (nn.next) L.push('다음: ' + nn.next.time + ' ' + nn.next.title);
   if (wx.now) L.push('날씨: ' + (WX[wx.now.weather_code] || '') + ' ' + Math.round(wx.now.temperature_2m) + '°');
+  if (window.STAY) L.push('숙소: ' + STAY.name + ' (' + STAY.ja + ', 오도리 공원 앞)');
   L.push('둘 다 잘 다니고 있어요 :)', '일정 보기: ' + location.origin + location.pathname);
   return L.join('\n');
 }

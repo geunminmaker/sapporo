@@ -1,0 +1,30 @@
+{
+//SCRIPTタグの生成
+var el=document.createElement("script");
+//オプションasyncを指定
+el.async=!0;
+//SCRIPTタグのSRC属性に読み込みたいファイルを指定
+el.src="https://www.googletagmanager.com/gtag/js?id=G-NWBE9Y7FF6";
+//head要素の最初に追加
+document.head.prepend(el);
+
+//GA4収集用
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+gtag("js",new Date);
+gtag("config","G-NWBE9Y7FF6");
+gtag("config","UA-88863105-1");
+
+//自身のURLとアクセス時刻を取得し、データを飛ばす
+//URL
+const url=location.pathname+location.search;
+//アクセス時刻
+const date=new Date;
+const Y=date.getFullYear();
+const M=("00"+(date.getMonth()+1)).slice(-2);
+const D=("00"+date.getDate()).slice(-2);
+const h=("00"+date.getHours()).slice(-2);
+const m=("00"+date.getMinutes()).slice(-2);
+const now=Y+M+D+h+m;
+gtag("event","getMin",{event_min:now,event_url:url,value:1});
+}

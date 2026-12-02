@@ -1,0 +1,614 @@
+// スクロールの高さ保持用
+let scrollY = 0;
+
+window.onload = function(){
+	search_tab_select();
+	tab_select();
+	area_tab_select_return();
+};
+
+$(function ($) {
+	// お知らせ欄の表示制御
+	disp_oshirase();
+
+	$(document).on('change', 'input[name="searchTabAreaInitial"]', function () {
+		// エリア・50音から検索タブ選択時の表示制御を行う。
+		search_tab_select();
+	});
+	$(document).on('change', 'input[name="tabGyouName"]', function () {
+		// 各行、及び、各段選択時の表示制御を行う。
+		tab_select();
+	});
+	$(document).on('change', 'input[name="tabDanName"]', function () {
+		// 各行、及び、各段選択時の表示制御を行う。
+		tab_select();
+	});
+
+	// 地図から選択をクリックしたときの動き
+	$(document).on("click", "#mapArea", function() {
+		// スマホサイズ(750px)よりも大きければ開閉する
+		if(window.innerWidth > 750 ){
+			$(this).next('dd').stop().slideToggle();
+			$(this).toggleClass('close');
+		}
+	});
+
+	// 各区画のリストをクリックしたときの動き
+	$(document).on("click", ".senku-header", function() {
+		$(this).next().stop().slideToggle();
+		$(this).toggleClass('open');
+	});
+
+	// ウィンドウサイズを変更したときの動き
+	$(window).on('load resize', function(){
+		// 各区画のリストに表示されている内容を画面の横幅に応じて制御する。
+		set_senk_header();
+	});
+
+	let lang = document.documentElement.dataset.lang;
+	// 駅名のリンクをクリックしたときの動き
+	$(document).on("click", ".Link", function() {
+		if (lang == "ja") window.location.href = "./timetable.html?id=" + $(this).attr('value');
+		else window.location.href = "./timetable_" + lang + ".html?id=" + $(this).attr('value');
+	});
+
+	// 列車走行位置ボタンをクリックしたときの動き
+	$(document).on("click", ".LinkIchi", function () {
+		if (lang == "ja") window.location.href = "./train_guide.html?id=" + $(this).attr('value');
+		else window.location.href = "./train_guide_" + lang + ".html?id=" + $(this).attr('value');
+	});
+
+	// エリアタブをクリックしたときの動き
+	$("#searchTabAreaLabel").on("click", function() {
+		// 札幌近郊を表示
+		$("#panelSpoArea").hide();
+		$("#panelDooArea").hide();
+		$("#panelDonanArea").hide();
+		$("#panelDohokuArea").hide();
+		$("#panelDotoArea").hide();
+		$("#panelTokkyuArea").hide();
+		$("#panelShinArea").hide();
+		$('input:radio[id="areaOperationSpoTab"]').prop("checked", true);
+		$("#panelSpoArea").show();
+	});
+
+	// エリアリストをクリックしたときの動き
+	$(".area-operation-list li").on("click", function() {
+		let id = $(this).attr('id');
+		// 各エリアリストクリック時の表示制御を行う。
+		area_tab_select(id);
+	});
+
+	// 近くの駅に移動ボタンをクリックしたときの動き
+	$(document).on("click", "#posEkiBtn", function () {
+		// 現在地取得処理
+		get_pos_info();
+	});
+
+	//お知らせダイアログ内の｢閉じる｣ボタンをクリックしたときの動き
+	$(document).on("click", "#oshiraseDetail, #oshiraseDetail .close", function() {
+		// お知らせダイアログを閉じる。
+		$('#loaderBg').fadeOut("fast");
+		$("#oshiraseDetail").fadeOut("fast");
+		// ダイアログを閉じる時のbodyのスクロールの制御
+		set_scroll_show();
+	});
+
+	// バブリングを停止
+	$(document).on("click", "#oshiraseDetail .dialog", function(event) {
+		event.stopPropagation();
+	});
+
+	// 各区画のリストに表示されている内容を画面の横幅に応じて制御する。
+	set_senk_header();
+
+	// 各エリアの初期表示時の表示制御を行う。
+	area_tab_select_return();
+
+	if (lang == "ja") {
+		// エリア・50音から検索タブ選択時の表示制御を行う。
+		search_tab_select();
+
+		// 各行、及び、各段選択時の表示制御を行う。
+		tab_select();
+	}
+});
+
+$(window).resize(function(){
+	// もしもが地図が閉じた状態なら開く
+	if(window.innerWidth <= 750 && $('#mapArea').hasClass('close')){
+		$('#mapArea').next('dd').stop().slideToggle();
+		$('#mapArea').removeClass('close');
+	}
+
+	// お知らせのサイズによって子要素の横幅を設定する。
+	set_oshirase_width();
+  });
+
+/*
+ * 各エリアの初期表示時の表示制御を行う。
+ */
+function area_tab_select_return() {
+	var str1 = $('input:radio[name="areaOperationTab"]:checked').val();
+	$("#panelSpoArea").hide();
+	$("#panelDooArea").hide();
+	$("#panelDonanArea").hide();
+	$("#panelDohokuArea").hide();
+	$("#panelDotoArea").hide();
+	$("#panelTokkyuArea").hide();
+	$("#panelShinArea").hide();
+
+	if(typeof str1 === "undefined"){
+		let param = location.search;
+		if(param.indexOf("?a=") != -1){
+			str1 = new URL(window.location.href).searchParams.get("a");
+		}
+	}
+
+	if (str1 == "1") {
+		// 札幌近郊を表示
+		$('input:radio[id="areaOperationSpoTab"]').prop("checked", true);
+		$("#panelSpoArea").show();
+	} else if (str1 == "2") {
+		// 道央エリアを表示
+		$('input:radio[id="areaOperationDooTab"]').prop("checked", true);
+		$("#panelDooArea").show();
+	} else if (str1 == "3") {
+		// 道南エリアを表示
+		$('input:radio[id="areaOperationDonanTab"]').prop("checked", true);
+		$("#panelDonanArea").show();
+	} else if (str1 == "4") {
+		// 道北エリアを表示
+		$('input:radio[id="areaOperationDohokuTab"]').prop("checked", true);
+		$("#panelDohokuArea").show();
+	} else if (str1 == "5") {
+		// 道東エリアを表示
+		$('input:radio[id="areaOperationDotoTab"]').prop("checked", true);
+		$("#panelDotoArea").show();
+	} else if (str1 == "6") {
+		// 北海道新幹線を表示
+		$('input:radio[id="areaOperationShinTab"]').prop("checked", true);
+		$("#panelShinArea").show();
+	} else if (str1 == "7") {
+		// 特急列車を表示
+		$('input:radio[id="areaOperationtTokkyuTab"]').prop("checked", true);
+		$("#panelTokkyuArea").show();
+	} else {
+		// 札幌近郊を表示
+		$('input:radio[id="areaOperationSpoTab"]').prop("checked", true);
+		$("#panelSpoArea").show();
+	}
+}
+
+/*
+ * 各エリアリストクリック時の表示制御を行う。
+ */
+function area_tab_select(_id) {
+	$("#panelSpoArea").hide();
+	$("#panelDooArea").hide();
+	$("#panelDonanArea").hide();
+	$("#panelDohokuArea").hide();
+	$("#panelDotoArea").hide();
+	$("#panelTokkyuArea").hide();
+	$("#panelShinArea").hide();
+
+	if (_id == "areaOperationSpo") {
+		$('input:radio[id="areaOperationSpoTab"]').prop("checked", true);
+		$("#panelSpoArea").show();
+	} else if (_id == "areaOperationDoo") {
+		$('input:radio[id="areaOperationDooTab"]').prop("checked", true);
+		$("#panelDooArea").show();
+	} else if (_id == "areaOperationDonan") {
+		$('input:radio[id="areaOperationDonanTab"]').prop("checked", true);
+		$("#panelDonanArea").show();
+	} else if (_id == "areaOperationDohoku") {
+		$('input:radio[id="areaOperationDohokuTab"]').prop("checked", true);
+		$("#panelDohokuArea").show();
+	} else if (_id == "areaOperationDoto") {
+		$('input:radio[id="areaOperationDotoTab"]').prop("checked", true);
+		$("#panelDotoArea").show();
+	} else if (_id == "areaOperationShin") {
+		$('input:radio[id="areaOperationShinTab"]').prop("checked", true);
+		$("#panelShinArea").show();
+	} else if (_id == "areaOperationTokkyu") {
+		$('input:radio[id="areaOperationTokkyuTab"]').prop("checked", true);
+		$("#panelTokkyuArea").show();
+	}
+}
+
+/*
+ * エリア・50音から検索タブ選択時の表示制御を行う。
+ */
+function search_tab_select() {
+	var str1 = $('input:radio[name="searchTabAreaInitial"]:checked').val();
+
+	$('#panelArea').hide();
+	$('#panelInitial').hide();
+
+	if(typeof str1 === "undefined"){
+		$('input:radio[id="searchTabArea"]').prop("checked", true);
+		str1 = $('input:radio[name="searchTabAreaInitial"]:checked').val();
+	}
+
+	if(str1 == 'area') $('#panelArea').show();
+	else $('#panelInitial').show();
+}
+
+/*
+ * 各区画のリストに表示されている内容を画面の横幅に応じて制御する。
+ */
+function set_senk_header() {
+	let windowWidth = $(window).width();
+	let windowSm = 530;
+	let isNewLine = false;
+	if (windowWidth <= windowSm) {
+		isNewLine = true;
+	} else {
+		isNewLine = false;
+	}
+
+	// 各区画のリストの改行の追加／削除を行う。
+	set_senk_header_line("#panelSpoArea", isNewLine);
+	set_senk_header_line("#panelDooArea", isNewLine);
+	set_senk_header_line("#panelDonanArea", isNewLine);
+	set_senk_header_line("#panelDohokuArea", isNewLine);
+	set_senk_header_line("#panelDotoArea", isNewLine);
+	set_senk_header_line("#panelShinArea", isNewLine);
+}
+
+/*
+ * 各区画のリストの改行の追加／削除を行う。
+ */
+function set_senk_header_line(_panel, _isNewLine) {
+	document.querySelector(_panel).childNodes.forEach(row => {
+		if (row.tagName == "DIV" && row.getAttribute("class") == "senku-contents") {
+			let text = row.firstChild.lastChild.innerHTML;
+			if (_isNewLine) {
+				if (text.indexOf("<br>") == -1) {
+					// 改行を追加する
+					row.firstChild.lastChild.innerHTML = text.replace("(", "<br>(");
+				}
+			} else {
+				// 改行を削除する
+				row.firstChild.lastChild.innerHTML = text.replace("<br>(", "(");
+			}
+		}
+	});
+}
+
+/*
+ * 各行、及び、各段選択時の表示制御を行う。
+ */
+function tab_select() {
+	// 行
+	$('#panelA').hide();
+	$('#panelKa').hide();
+	$('#panelSa').hide();
+	$('#panelTa').hide();
+	$('#panelNa').hide();
+	$('#panelHa').hide();
+	$('#panelMa').hide();
+	$('#panelYa').hide();
+	$('#panelRa').hide();
+	$('#panelWa').hide();
+
+	// 五十音（段）
+	$('#panelDetailA').hide();
+	$('#panelDetailI').hide();
+	$('#panelDetailU').hide();
+	$('#panelDetailE').hide();
+	$('#panelDetailO').hide();
+	$('#panelDetailKa').hide();
+	$('#panelDetailKi').hide();
+	$('#panelDetailKu').hide();
+	$('#panelDetailKe').hide();
+	$('#panelDetailKo').hide();
+	$('#panelDetailSa').hide();
+	$('#panelDetailSi').hide();
+	$('#panelDetailSu').hide();
+	$('#panelDetailSe').hide();
+	$('#panelDetailSo').hide();
+	$('#panelDetailTa').hide();
+	$('#panelDetailTi').hide();
+	$('#panelDetailTu').hide();
+	$('#panelDetailTe').hide();
+	$('#panelDetailTo').hide();
+	$('#panelDetailNa').hide();
+	$('#panelDetailNi').hide();
+	$('#panelDetailNu').hide();
+	$('#panelDetailNe').hide();
+	$('#panelDetailNo').hide();
+	$('#panelDetailHa').hide();
+	$('#panelDetailHi').hide();
+	$('#panelDetailHu').hide();
+	$('#panelDetailHe').hide();
+	$('#panelDetailHo').hide();
+	$('#panelDetailMa').hide();
+	$('#panelDetailMi').hide();
+	$('#panelDetailMu').hide();
+	$('#panelDetailMe').hide();
+	$('#panelDetailMo').hide();
+	$('#panelDetailYa').hide();
+	$('#panelDetailYu').hide();
+	$('#panelDetailYo').hide();
+	$('#panelDetailRa').hide();
+	$('#panelDetailRi').hide();
+	$('#panelDetailRu').hide();
+	$('#panelDetailRe').hide();
+	$('#panelDetailRo').hide();
+	$('#panelDetailWa').hide();
+
+
+	var str1 = $('input:radio[name="tabGyouName"]:checked').val();
+	var str2 = $('input:radio[name="tabDanName"]:checked').val();
+
+
+	if (str1 == "あ") {
+		$('#panelA').show();
+
+		if (str2 == "あ") {
+			$('#panelDetailA').show();
+		} else if (str2 == "い") {
+			$('#panelDetailI').show();
+		} else if (str2 == "う") {
+			$('#panelDetailU').show();
+		} else if (str2 == "え") {
+			$('#panelDetailE').show();
+		} else if (str2 == "お") {
+			$('#panelDetailO').show();
+		} else {
+			$('input:radio[id="tabDanA"]').prop("checked", true);
+			$('#panelDetailA').show();
+		}
+	} else if (str1 == "か") {
+		$('#panelKa').show();
+
+		if (str2 == "か") {
+			$('#panelDetailKa').show();
+		} else if (str2 == "き") {
+			$('#panelDetailKi').show();
+		} else if (str2 == "く") {
+			$('#panelDetailKu').show();
+		} else if (str2 == "け") {
+			$('#panelDetailKe').show();
+		} else if (str2 == "こ") {
+			$('#panelDetailKo').show();
+		} else {
+			$('input:radio[id="tabDanKa"]').prop("checked", true);
+			$('#panelDetailKa').show();
+		}
+	} else if (str1 == "さ") {
+		$('#panelSa').show();
+
+		if (str2 == "さ") {
+			$('#panelDetailSa').show();
+		} else if (str2 == "し") {
+			$('#panelDetailSi').show();
+		} else if (str2 == "す") {
+			$('#panelDetailSu').show();
+		} else if (str2 == "せ") {
+			$('#panelDetailSe').show();
+		} else if (str2 == "そ") {
+			$('#panelDetailSo').show();
+		} else {
+			$('input:radio[id="tabDanSa"]').prop("checked", true);
+			$('#panelDetailSa').show();
+		}
+	} else if (str1 == "た") {
+		$('#panelTa').show();
+
+		if (str2 == "た") {
+			$('#panelDetailTa').show();
+		} else if (str2 == "ち") {
+			$('#panelDetailTi').show();
+		} else if (str2 == "つ") {
+			$('#panelDetailTu').show();
+		} else if (str2 == "て") {
+			$('#panelDetailTe').show();
+		} else if (str2 == "と") {
+			$('#panelDetailTo').show();
+		} else {
+			$('input:radio[id="tabDanTa"]').prop("checked", true);
+			$('#panelDetailTa').show();
+		}
+	} else if (str1 == "な") {
+		$('#panelNa').show();
+
+		if (str2 == "な") {
+			$('#panelDetailNa').show();
+		} else if (str2 == "に") {
+			$('#panelDetailNi').show();
+		} else if (str2 == "ぬ") {
+			$('#panelDetailNu').show();
+		} else if (str2 == "ね") {
+			$('#panelDetailNe').show();
+		} else if (str2 == "の") {
+			$('#panelDetailNo').show();
+		} else {
+			$('input:radio[id="tabDanNa"]').prop("checked", true);
+			$('#panelDetailNa').show();
+		}
+	} else if (str1 == "は") {
+		$('#panelHa').show();
+
+		if (str2 == "は") {
+			$('#panelDetailHa').show();
+		} else if (str2 == "ひ") {
+			$('#panelDetailHi').show();
+		} else if (str2 == "ふ") {
+			$('#panelDetailHu').show();
+		} else if (str2 == "へ") {
+			$('#panelDetailHe').show();
+		} else if (str2 == "ほ") {
+			$('#panelDetailHo').show();
+		} else {
+			$('input:radio[id="tabDanHa"]').prop("checked", true);
+			$('#panelDetailHa').show();
+		}
+	} else if (str1 == "ま") {
+		$('#panelMa').show();
+
+		if (str2 == "ま") {
+			$('#panelDetailMa').show();
+		} else if (str2 == "み") {
+			$('#panelDetailMi').show();
+		} else if (str2 == "む") {
+			$('#panelDetailMu').show();
+		} else if (str2 == "め") {
+			$('#panelDetailMe').show();
+		} else if (str2 == "も") {
+			$('#panelDetailMo').show();
+		} else {
+			$('input:radio[id="tabDanMa"]').prop("checked", true);
+			$('#panelDetailMa').show();
+		}
+	} else if (str1 == "や") {
+		$('#panelYa').show();
+
+		if (str2 == "や") {
+			$('#panelDetailYa').show();
+		} else if (str2 == "ゆ") {
+			$('#panelDetailYu').show();
+		} else if (str2 == "よ") {
+			$('#panelDetailYo').show();
+		} else {
+			$('input:radio[id="tabDanYa"]').prop("checked", true);
+			$('#panelDetailYa').show();
+		}
+	} else if (str1 == "ら") {
+		$('#panelRa').show();
+
+		if (str2 == "ら") {
+			$('#panelDetailRa').show();
+		} else if (str2 == "り") {
+			$('#panelDetailRi').show();
+		} else if (str2 == "る") {
+			$('#panelDetailRu').show();
+		} else if (str2 == "れ") {
+			$('#panelDetailRe').show();
+		} else if (str2 == "ろ") {
+			$('#panelDetailRo').show();
+		} else {
+			$('input:radio[id="tabDanRa"]').prop("checked", true);
+			$('#panelDetailRa').show();
+		}
+	} else if (str1 == "わ") {
+		$('#panelWa').show();
+		$('input:radio[id="tabDanWa"]').prop("checked", true);
+		$('#panelDetailWa').show();
+	}
+
+}
+
+/*
+ * お知らせ欄の表示制御を行う。
+ */
+function disp_oshirase() {
+
+	let lang = document.documentElement.dataset.lang;
+
+	$.ajaxSetup({async: false});
+	if (lang == "ja") create_oshirase_html("./CMUNKOU/inc_time_stationlist.html");
+	else create_oshirase_html( "./CMUNKOU/inc_time_stationlist_" + lang + ".html");
+	$.ajaxSetup({async: true});
+
+	if (document.querySelector('#commonOshirase').childElementCount == 0) {
+		$("#commonOshirase").hide();
+	} else {
+		// 表示する内容が存在する場合、｢お知らせ｣に表示／非表示切替イベントを追加する。
+		$(document).on("click", "#commonOshirase div .toggle", function() {
+			$(this).next().stop().slideToggle();
+			$(this).toggleClass("open");
+		});
+
+		// お知らせのサイズによって子要素の横幅を設定する。
+		set_oshirase_width();
+	}
+
+}
+
+/*
+ * お知らせファイルの内容を読み込み、お知らせ欄を作成する。
+ */
+function create_oshirase_html(_fileName) {
+	let newDiv = "";
+	let oshiraseDiv = document.createElement("div");
+
+	$.ajaxSetup({async: false});
+	$.ajax( {
+		url: _fileName,
+		detaType: "html",
+		success: function( data ) {
+			oshiraseDiv.innerHTML = data;
+		}
+	})
+	$.ajaxSetup({async: true});
+
+	if (oshiraseDiv.innerHTML == "") {
+		return;
+	}
+
+	newDiv = document.createElement("div");
+	newDiv.id = "stationlistOshirase";
+	let lang = document.documentElement.dataset.lang;
+	if (lang == "ja") newDiv.innerHTML = "<h2 class='common-subtitle toggle'>お知らせ</h2>";
+	if (lang == "en") newDiv.innerHTML = "<h2 class='common-subtitle toggle'>Important Notice</h2>" ;
+	if (lang == "kr") newDiv.innerHTML = "<h2 class='common-subtitle toggle'>중요한 안내말씀</h2>" ;
+	if (lang == "sc") newDiv.innerHTML = "<h2 class='common-subtitle toggle'>重要信息</h2>" ;
+	if (lang == "tc") newDiv.innerHTML = "<h2 class='common-subtitle toggle'>重要訊息</h2>" ;
+	oshiraseDiv.className = "common-contents-frame";
+	newDiv.append(oshiraseDiv);
+
+	$("#commonOshirase").append(newDiv);
+}
+
+/*
+ * お知らせのサイズによって子要素の横幅を設定する。
+ */
+function set_oshirase_width() {
+	let diff = $("#commonOshirase").width() - 137;
+	$("#commonOshirase li > *").css( { width: diff + 100 + "px" });
+}
+
+/*
+ * ダイアログを開くときのbodyのスクロールを無効にする。
+ */
+function set_scroll_hide() {
+	let userAgent = navigator.userAgent;
+	let scrollbarWidth = window.innerWidth - document.body.clientWidth;
+	scrollY = window.scrollY;
+	$('body').css('overflow-y', 'hidden');
+	$("body").css("position", "fixed");
+	//$("body").css("width", "99%");
+	$("#commonMainDiv").css("position", "relative");
+	$("#commonMainDiv").css("top",  scrollY * -1 + "px");
+	$(".common-breadcrumb").css("top",  scrollY * -1 + "px");
+
+	if (!(userAgent.indexOf('iPhone') > 0 || userAgent.indexOf('iPad') > 0 || userAgent.indexOf('Android') > 0 || userAgent.indexOf('Mobile') > 0 )) {
+		// PCの場合
+		$("body").css("width", "calc(100% - " + scrollbarWidth + "px)");
+		$("header").css("width", "calc(100% - " + scrollbarWidth + "px)");
+		$("#oshiraseDetail .dialog").css("marginLeft", "0px");
+		$("#oshiraseDetail .dialog").css("marginRight", "23px");
+	}
+}
+
+/*
+ * ダイアログを閉じるときのbodyのスクロールを有効にする。
+ */
+function set_scroll_show() {
+	let userAgent = navigator.userAgent;
+	$('body').css('overflow-y','auto');
+	$("body").css("position", "static");
+	$("#commonMainDiv").css("position", "static");
+	$(".common-breadcrumb").css("top", "auto");
+	window.scrollTo(0, scrollY);
+
+	if (!(userAgent.indexOf('iPhone') > 0 || userAgent.indexOf('iPad') > 0 || userAgent.indexOf('Android') > 0 || userAgent.indexOf('Mobile') > 0 )) {
+		// PCの場合
+		$("body").css("width", "calc(100% - 10px)");
+		$("header").css("width", "calc(100% - 10px)");
+		$("#oshiraseDetail .dialog").css("marginLeft", "0px");
+		$("#oshiraseDetail .dialog").css("marginRight", "6px");
+	}
+}

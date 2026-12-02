@@ -1,0 +1,152 @@
+/**
+ * トップページ固有の処理を記述したファイルです。
+ */
+
+window.onresize = function () {
+	// お知らせのサイズによって子要素の横幅を設定する。
+	set_oshirase_width();
+};
+
+/**
+ * ページの読み込み処理が完了した後に実施する処理。
+ * 各種JSONファイルを読み込んで、内容を画面に表示する。
+ */
+$(function ($) {
+	// トップ情報JSONファイルを読み込んで、内容を画面に表示する。
+	loadTopJson();
+
+	// 本日／明日タブの選択を行う。
+	const day = new URL(window.location.href).searchParams.get("day");
+	selectTab(day !== "next" ? 0 : 1);
+});
+
+/**
+ * 本日／明日タブの選択を切り替えたときに実行するイベント処理。
+ * 本日／明日タブの表示切替を行う。
+ */
+$(document).on("change", ".two-choice-tabs.today-next-tabs input", function () {
+	// 処理前の縦スクロール位置を保持する。
+	const top = $(window).scrollTop();
+	// 本日／明日タブの表示切替を行う。
+	selectTab(this.value);
+	// 処理前の縦スクロール位置に復元する。
+	$(window).scrollTop(top);
+});
+
+/**
+ * 本日／明日の表示切替を行う。
+ * @day 表示するタブ。0:本日、1:明日。
+ */
+function selectTab(day) {
+	// 指定されたタブを選択状態にする。
+	$(".two-choice-tabs.today-next-tabs input[value='" + day + "']").prop("checked", true);
+	// 非選択タブに対応する要素を非表示にする。
+	$("[data-day]:not([data-day=" + day + "])").hide();
+	// 選択タブに対応する要素を表示する。
+	$("[data-day=" + day + "]").show();
+}
+
+/**
+ * トップ情報JSONファイルを読み込んで、内容を画面に表示する。
+ */
+function loadTopJson() {
+	// トップ情報JSONのファイル名を算出する。
+	const lang = document.documentElement.dataset.lang;
+	const fileName = lang === "ja" ? "./json/top/top.json" : "./json/top/top_" + lang + ".json";
+
+	// トップ情報JSONファイルを読み込む。
+	$.getJSON(fileName, data => {
+		// 情報取得日時を表示する。
+		if(data.time) {	// 日時を取得出来たらタイムスタンプを表示する
+			$("#commonTimestamp").text(data.time);
+			$("#commonTimestamp").show();
+		}
+
+		try {
+			// トップ情報JSON内に項目があるのか確認
+			if(typeof data.today === "undefined" || typeof data.tomorrow === "undefined") throw new Error();
+
+			if(data.today.dateText) $(".two-choice-tabs.today-next-tabs input[value=0] + label .date-text").text(get_today_str() + " (" + data.today.dateText + ")");
+			else $(".two-choice-tabs.today-next-tabs input[value=0] + label .date-text").text(get_today_str());
+
+			if(data.tomorrow.dateText) $(".two-choice-tabs.today-next-tabs input[value=1] + label .date-text").text(get_tomorrow_str() + " (" + data.tomorrow.dateText + ")");
+			else $(".two-choice-tabs.today-next-tabs input[value=1] + label .date-text").text(get_tomorrow_str());
+
+		} catch (e) {
+			$("#message").html(get_error_message()).show();
+			$("#gaikyo").hide();
+		}
+
+		// 本日／明日タブに、列車運行情報アイコンを表示する。
+		$(".two-choice-tabs.today-next-tabs input[value=0] + label .unkou-icon").append(getIconImgElement(getStatus(data.today.status)));
+		$(".two-choice-tabs.today-next-tabs input[value=1] + label .unkou-icon").append(getIconImgElement(getStatus(data.tomorrow.status)));
+
+		function getStatus(statusList) {
+			if(typeof statusList === "undefined") return 2; // 値が存在しない場合「‐」を表示する。
+			else  return Object.values(statusList).includes(1) ? 1 : Object.values(statusList).includes(0) ? 0 : 2;
+		}
+
+		// エリア別列車運行情報セクションに、列車運行情報アイコンを表示する。
+		setAreaOperationIcon(data.today.status, $(".area-operation ul[data-day=0]"));
+		setAreaOperationIcon(data.tomorrow.status, $(".area-operation ul[data-day=1]"));
+		$(".area-operation").removeClass("hide");
+	})
+	.fail(function() {
+		$("#message").html(get_error_message()).show();
+		$("#gaikyo").hide();
+	});
+}
+
+/**
+ * 影響エリアマップに、各エリアページへのリンクを埋め込む。
+ * @param obj 影響エリアマップを描画するobject要素。
+ * @param day 影響エリアマップの描画対象日。0:本日、1:明日。
+ */
+function setEikyoMapLinkToEachAreaPage(obj, day) {
+	const lang = document.documentElement.dataset.lang;
+	const map = obj.getSVGDocument();
+	map.querySelectorAll(".area a").forEach(a => {
+		a.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", getLinkPath(lang, a.dataset.area, day));
+		a.setAttributeNS(null, "target", "_top");
+	});
+	function getLinkPath(lang, area, day) {
+		// 言語コード接尾辞を生成する。
+		const langSuffix = lang === "ja" ? "" : "_" + lang;
+		// リンク先パスを生成する。
+		let path = "";
+		switch (Number(area)) {
+			case 1:
+				// 札幌近郊
+				path = "../area_spo" + langSuffix + ".html";
+				return !day ? path : path += "?day=next";
+			case 2:
+				// 道央エリア
+				path = "../area_doo" + langSuffix + ".html";
+				return !day ? path : path += "?day=next";
+			case 3:
+				// 道南エリア
+				path = "../area_donan" + langSuffix + ".html";
+				return !day ? path : path += "?day=next";
+			case 4:
+				// 道北エリア
+				path = "../area_dohoku" + langSuffix + ".html";
+				return !day ? path : path += "?day=next";
+			case 5:
+				// 道東エリア
+				path = "../area_doto" + langSuffix + ".html";
+				return !day ? path : path += "?day=next";
+			case 6:
+				// 北海道新幹線
+				path = "../senku" + langSuffix + ".html?id=24";
+				return !day ? path : path += "&day=next";
+		}
+	}
+}
+
+/*
+ * お知らせのサイズによって子要素の横幅を設定する。
+ */
+function set_oshirase_width() {
+	let diff = $("#commonOshirase").width() - 137;
+	$("#commonOshirase li > *").css( { width: diff + 100 + "px" });
+}

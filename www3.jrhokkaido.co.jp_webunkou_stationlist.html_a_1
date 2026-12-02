@@ -1,0 +1,415 @@
+﻿<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+	<!-- 基本（開始） -->
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>列車運行情報｜JR北海道- Hokkaido Railway Company</title>
+	<meta name="description" content="JR北海道の列車運行情報を提供しています。">
+	<meta name="keywords" content="JR北海道,JR北海道列車運行情報">
+	<meta name="author" content="北海道旅客鉄道株式会社">
+	<!-- 基本（終了） -->
+	<!-- ヘッダ・フッタ（開始） -->
+	<link rel="stylesheet" href="./css/common_header.css?20240219" type="text/css" media="screen,print">
+	<!-- ヘッダ・フッタ（終了） -->
+	<!-- 共通（開始） -->
+	<link rel="apple-touch-icon" href="https://www3.jrhokkaido.co.jp/apple-touch-icon.png">
+	<link rel="icon" href="https://www3.jrhokkaido.co.jp/favicon.ico" sizes="any">
+	<link rel="icon" type="image/png" href="https://www3.jrhokkaido.co.jp/favicon.png">
+	<link rel="icon" type="image/svg+xml" href="https://www3.jrhokkaido.co.jp/favicon.svg">
+	<link rel="stylesheet" href="./css/common.css?20260314" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_attention_section.css?20240219" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_eki_icon.css?20240219" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_unkou_info_menu_section.css?20260314" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_oshirase_section.css?20260314" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_stationlist_search_section.css?20240219" type="text/css" media="screen,print">
+	<script src="./js/jquery-3.6.4.min.js?20240219"></script>
+	<script src="./js/common.js?20240614"></script>
+	<script src="./js/common_eki_icon.js?20240614"></script>
+	<script src="./js/common_stationlist_search.js?20240614"></script>
+	<script src="./js/common_pos_info.js?20240614"></script>
+	<script src="./common/js/ga.js?20240219"></script>
+	<!-- 共通（終了） -->
+	<!-- 専用（開始） -->
+	<link rel="stylesheet" href="./css/stationlist.css?20240219" type="text/css" media="screen,print">
+	<script src="./js/stationlist.js?20240614"></script>
+	<script src="./js/stationlist_information_display.js?20240614"></script>
+	<!-- 専用（終了） -->
+	<!--やさしいブラウザ用（開始）-->
+	<script src="./common/js/ewbc.min.js?20240219"></script>
+	<!--やさしいブラウザ用（終了）-->
+</head>
+<body>
+	<header>
+		<!-- call_common_header.html に記載 -->
+	</header>
+
+	<!-- パンくずリストセクション ここから -->
+	<section>
+		<nav class="common-breadcrumb">
+			<ol class="common-breadcrumb-list">
+				<li><a href="https://www.jrhokkaido.co.jp/">JR北海道トップ</a></li>
+				<li><a href="./index.html">列車運行情報</a></li>
+				<li class="active">駅検索</li>
+			</ol>
+		</nav>
+	</section>
+	<!-- パンくずリストセクション ここまで -->
+
+	<div id="commonMainDiv">
+		<noscript>
+			<div>
+				<div>
+					このページではJavaScriptを使用しています。<br>
+					JavaScriptを有効にしてご利用ください。<br>
+				</div>
+			</div>
+		</noscript>
+		<div id="commonTestOshiraseContents" class="common-test" data-url="./CMUNKOU/inc_common_message.html"></div>
+		<h1 id="title" class="common-maintitle"><span class="sub">各駅運行情報</span><span class="main">駅検索</span></h1>
+		<div id="unkouGuidePc" class="unkouGuide"><a href="https://www.jrhokkaido.co.jp/pdf/unkou-guide_pc.pdf" target="_blank">列車運行情報の使い方</a></div>
+		<div id="unkouGuideSp" class="unkouGuide"><a href="https://www.jrhokkaido.co.jp/pdf/unkou-guide_sp.pdf" target="_blank">列車運行情報の使い方</a></div>
+		<div id="message" hidden></div>
+
+		<!-- お知らせセクション ここから -->
+		<section id="commonOshirase"></section>
+		<!-- お知らせセクション ここまで -->
+
+		<div class="common-padd-bottom20"></div>
+
+		<!-- 現在地から検索 ここから -->
+		<h2 class="station-list-header">現在地から検索</h2>
+		<div class="pos-search-contents">
+			<div id="posEkiBtn" class="common-button pos">
+				<svg viewBox="0 0 20 32">
+					<path d="M10 0c-6 0-10 5-10 10s5 13 10 22c5-9 10-16 10-22s-5-10-10-10Z m0 14c-2 0-4-2-4-4s2-4 4-4s4 2 4 4s-2 4-4 4Z"/>
+				</svg>
+				<span class="name">近くの駅に移動</span>
+			</div>
+		</div>
+
+		<!-- 地図から検索 ここから -->
+		<dl class="map-spase">
+			<dt id="mapArea" class="map-spase">
+				<h2 class="station-list-header">地図から検索</h2>
+			</dt>
+			<dd class="map-spase">
+				<div id="mapBlock">
+					<object data="map/stationlist.svg?20240401" type="image/svg+xml" title="地図から検索"></object>
+				</div>
+			</dd>
+		</dl>
+		<!-- 地図から検索 ここまで -->
+
+		<!-- 駅名を入力して検索セクション ここから -->
+		<section id="EkiNameSearch">
+			<h2 class="station-search-header">駅名を入力して検索</h2>
+			<div class="ekiname-search-panel">
+				<div>
+					<input type="text" id="searchInput" placeholder="駅名">
+					<div id="panelEkiNameSearchList">
+						<ul id="ekiNameSearchList" for="searchInput"></ul>
+					</div>
+				</div>
+			</div>
+		</section>
+		<!-- 駅名を入力して検索セクション ここまで -->
+
+		<h2 class="station-list-header">エリア・50音から検索</h2>
+
+		<div class="search-tab-area-initial-button">
+			<input id="searchTabArea" type="radio" name="searchTabAreaInitial" value="area">
+			<label id="searchTabAreaLabel" class="search-tab-area-initial-label" for="searchTabArea">エリアから検索</label>
+			<input id="searchTabInitial" type="radio" name="searchTabAreaInitial" value="initial">
+			<label class="search-tab-area-initial-label" for="searchTabInitial">50音から検索</label>
+		</div>
+
+		<div class="common-padd-bottom05"></div>
+		<div class="search-tab-contents">
+
+			<!-- エリアから検索 ここから -->
+			<div id="panelArea">
+
+				<section id="stationlistAreaOperation">
+					<div class="area-operation-list">
+						<ul>
+							<li id="areaOperationSpo">
+								<input id="areaOperationSpoTab" type="radio" name="areaOperationTab" value="1">
+								<label class="area-grid" for="areaOperationSpoTab">
+									<span class="area-name">札幌近郊</span>
+								</label>
+							</li>
+							<li id="areaOperationDoo">
+								<input id="areaOperationDooTab" type="radio" name="areaOperationTab" value="2">
+								<label class="area-grid" for="areaOperationDooTab">
+									<span class="area-name">道央エリア</span>
+								</label>
+							</li>
+							<li id="areaOperationDonan">
+								<input id="areaOperationDonanTab" type="radio" name="areaOperationTab" value="3">
+								<label class="area-grid" for="areaOperationDonanTab">
+									<span class="area-name">道南エリア</span>
+								</label>
+							</li>
+							<li id="areaOperationDohoku">
+								<input id="areaOperationDohokuTab" type="radio" name="areaOperationTab" value="4">
+								<label class="area-grid" for="areaOperationDohokuTab">
+									<span class="area-name">道北エリア</span>
+								</label>
+							</li>
+							<li id="areaOperationDoto">
+								<input id="areaOperationDotoTab" type="radio" name="areaOperationTab" value="5">
+								<label class="area-grid" for="areaOperationDotoTab">
+									<span class="area-name">道東エリア</span>
+								</label>
+							</li>
+							<li id="areaOperationShin">
+								<input id="areaOperationShinTab" type="radio" name="areaOperationTab" value="6">
+								<label class="area-grid" for="areaOperationShinTab">
+									<span class="area-name">北海道新幹線</span>
+								</label>
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				<div id="panelSpoArea" class="panel-area-list">
+					<h2 class="common-subtitle">札幌近郊の駅から検索</h2>
+				</div>
+
+				<div id="panelDooArea" class="panel-area-list">
+					<h2 class="common-subtitle">道央エリアの駅から検索</h2>
+				</div>
+
+				<div id="panelDonanArea" class="panel-area-list">
+					<h2 class="common-subtitle">道南エリアの駅から検索</h2>
+				</div>
+
+				<div id="panelDohokuArea" class="panel-area-list">
+					<h2 class="common-subtitle">道北エリアの駅から検索</h2>
+				</div>
+
+				<div id="panelDotoArea" class="panel-area-list">
+					<h2 class="common-subtitle">道東エリアの駅から検索</h2>
+				</div>
+
+				<div id="panelShinArea" class="panel-area-list">
+					<h2 class="common-subtitle">北海道新幹線の駅から検索</h2>
+				</div>
+			</div>
+			<!-- エリアから検索 ここまで -->
+			<!-- 50音から検索 ここから -->
+			<div id="panelInitial">
+				<div id="staListGyouList">
+					<input id='tabGyouA' type='radio' name='tabGyouName' value='あ' checked>
+					<label class='stalist-tab-gyou-label' for='tabGyouA'>あ行</label>
+					<input id='tabGyouKa' type='radio' name='tabGyouName' value='か'>
+					<label class='stalist-tab-gyou-label' for='tabGyouKa'>か行</label>
+					<input id='tabGyouSa' type='radio' name='tabGyouName' value='さ'>
+					<label class='stalist-tab-gyou-label' for='tabGyouSa'>さ行</label>
+					<input id='tabGyouTa' type='radio' name='tabGyouName' value='た'>
+					<label class='stalist-tab-gyou-label' for='tabGyouTa'>た行</label>
+					<input id='tabGyouNa' type='radio' name='tabGyouName' value='な'>
+					<label class='stalist-tab-gyou-label' for='tabGyouNa'>な行</label>
+					<input id='tabGyouHa' type='radio' name='tabGyouName' value='は'>
+					<label class='stalist-tab-gyou-label' for='tabGyouHa'>は行</label>
+					<input id='tabGyouMa' type='radio' name='tabGyouName' value='ま'>
+					<label class='stalist-tab-gyou-label' for='tabGyouMa'>ま行</label>
+					<input id='tabGyouYa' type='radio' name='tabGyouName' value='や'>
+					<label class='stalist-tab-gyou-label' for='tabGyouYa'>や行</label>
+					<input id='tabGyouRa' type='radio' name='tabGyouName' value='ら'>
+					<label class='stalist-tab-gyou-label' for='tabGyouRa'>ら行</label>
+					<input id='tabGyouWa' type='radio' name='tabGyouName' value='わ'>
+					<label class='stalist-tab-gyou-label' for='tabGyouWa'>わ行</label>
+				</div>
+				<div class="common-padd-bottom10"></div>
+				<div id="panelA" class="stalist-dan-list">
+					<input id='tabDanA' type='radio' name='tabDanName' value='あ' checked>
+					<label class='stalist-tab-dan-label' for='tabDanA'>あ</label>
+					<input id='tabDanI' type='radio' name='tabDanName' value='い'>
+					<label class='stalist-tab-dan-label' for='tabDanI'>い</label>
+					<input id='tabDanU' type='radio' name='tabDanName' value='う'>
+					<label class='stalist-tab-dan-label' for='tabDanU'>う</label>
+					<input id='tabDanE' type='radio' name='tabDanName' value='え'>
+					<label class='stalist-tab-dan-label' for='tabDanE'>え</label>
+					<input id='tabDanO' type='radio' name='tabDanName' value='お'>
+					<label class='stalist-tab-dan-label' for='tabDanO'>お</label>
+				</div>
+				<div id="panelKa" class="stalist-dan-list">
+					<input id='tabDanKa' type='radio' name='tabDanName' value='か'>
+					<label class='stalist-tab-dan-label' for='tabDanKa'>か</label>
+					<input id='tabDanKi' type='radio' name='tabDanName' value='き'>
+					<label class='stalist-tab-dan-label' for='tabDanKi'>き</label>
+					<input id='tabDanKu' type='radio' name='tabDanName' value='く'>
+					<label class='stalist-tab-dan-label' for='tabDanKu'>く</label>
+					<input id='tabDanKe' type='radio' name='tabDanName' value='け'>
+					<label class='stalist-tab-dan-label' for='tabDanKe'>け</label>
+					<input id='tabDanKo' type='radio' name='tabDanName' value='こ'>
+					<label class='stalist-tab-dan-label' for='tabDanKo'>こ</label>
+				</div>
+				<div id="panelSa" class="stalist-dan-list">
+					<input id='tabDanSa' type='radio' name='tabDanName' value='さ'>
+					<label class='stalist-tab-dan-label' for='tabDanSa'>さ</label>
+					<input id='tabDanSi' type='radio' name='tabDanName' value='し'>
+					<label class='stalist-tab-dan-label' for='tabDanSi'>し</label>
+					<input id='tabDanSu' type='radio' name='tabDanName' value='す'>
+					<label class='stalist-tab-dan-label' for='tabDanSu'>す</label>
+					<input id='tabDanSe' type='radio' name='tabDanName' value='せ'>
+					<label class='stalist-tab-dan-label' for='tabDanSe'>せ</label>
+					<input id='tabDanSo' type='radio' name='tabDanName' value='そ'>
+					<label class='stalist-tab-dan-label' for='tabDanSo'>そ</label>
+				</div>
+				<div id="panelTa" class="stalist-dan-list">
+					<input id='tabDanTa' type='radio' name='tabDanName' value='た'>
+					<label class='stalist-tab-dan-label' for='tabDanTa'>た</label>
+					<input id='tabDanTi' type='radio' name='tabDanName' value='ち'>
+					<label class='stalist-tab-dan-label' for='tabDanTi'>ち</label>
+					<input id='tabDanTu' type='radio' name='tabDanName' value='つ'>
+					<label class='stalist-tab-dan-label' for='tabDanTu'>つ</label>
+					<input id='tabDanTe' type='radio' name='tabDanName' value='て'>
+					<label class='stalist-tab-dan-label' for='tabDanTe'>て</label>
+					<input id='tabDanTo' type='radio' name='tabDanName' value='と'>
+					<label class='stalist-tab-dan-label' for='tabDanTo'>と</label>
+				</div>
+				<div id="panelNa" class="stalist-dan-list">
+					<input id='tabDanNa' type='radio' name='tabDanName' value='な'>
+					<label class='stalist-tab-dan-label' for='tabDanNa'>な</label>
+					<input id='tabDanNi' type='radio' name='tabDanName' value='に'>
+					<label class='stalist-tab-dan-label' for='tabDanNi'>に</label>
+					<input id='tabDanNu' type='radio' name='tabDanName' value='ぬ'>
+					<label class='stalist-tab-dan-label' for='tabDanNu'>ぬ</label>
+					<input id='tabDanNe' type='radio' name='tabDanName' value='ね'>
+					<label class='stalist-tab-dan-label' for='tabDanNe'>ね</label>
+					<input id='tabDanNo' type='radio' name='tabDanName' value='の'>
+					<label class='stalist-tab-dan-label' for='tabDanNo'>の</label>
+				</div>
+				<div id="panelHa" class="stalist-dan-list">
+					<input id='tabDanHa' type='radio' name='tabDanName' value='は'>
+					<label class='stalist-tab-dan-label' for='tabDanHa'>は</label>
+					<input id='tabDanHi' type='radio' name='tabDanName' value='ひ'>
+					<label class='stalist-tab-dan-label' for='tabDanHi'>ひ</label>
+					<input id='tabDanHu' type='radio' name='tabDanName' value='ふ'>
+					<label class='stalist-tab-dan-label' for='tabDanHu'>ふ</label>
+					<input id='tabDanHe' type='radio' name='tabDanName' value='へ'>
+					<label class='stalist-tab-dan-label' for='tabDanHe'>へ</label>
+					<input id='tabDanHo' type='radio' name='tabDanName' value='ほ'>
+					<label class='stalist-tab-dan-label' for='tabDanHo'>ほ</label>
+				</div>
+				<div id="panelMa" class="stalist-dan-list">
+					<input id='tabDanMa' type='radio' name='tabDanName' value='ま'>
+					<label class='stalist-tab-dan-label' for='tabDanMa'>ま</label>
+					<input id='tabDanMi' type='radio' name='tabDanName' value='み'>
+					<label class='stalist-tab-dan-label' for='tabDanMi'>み</label>
+					<input id='tabDanMu' type='radio' name='tabDanName' value='む'>
+					<label class='stalist-tab-dan-label' for='tabDanMu'>む</label>
+					<input id='tabDanMe' type='radio' name='tabDanName' value='め'>
+					<label class='stalist-tab-dan-label' for='tabDanMe'>め</label>
+					<input id='tabDanMo' type='radio' name='tabDanName' value='も'>
+					<label class='stalist-tab-dan-label' for='tabDanMo'>も</label>
+				</div>
+				<div id="panelYa" class="stalist-dan-list">
+					<input id='tabDanYa' type='radio' name='tabDanName' value='や'>
+					<label class='stalist-tab-dan-label' for='tabDanYa'>や</label>
+					<input id='tabDanYu' type='radio' name='tabDanName' value='ゆ'>
+					<label class='stalist-tab-dan-label' for='tabDanYu'>ゆ</label>
+					<input id='tabDanYo' type='radio' name='tabDanName' value='よ'>
+					<label class='stalist-tab-dan-label' for='tabDanYo'>よ</label>
+				</div>
+				<div id="panelRa" class="stalist-dan-list">
+					<input id='tabDanRa' type='radio' name='tabDanName' value='ら'>
+					<label class='stalist-tab-dan-label' for='tabDanRa'>ら</label>
+					<input id='tabDanRi' type='radio' name='tabDanName' value='り'>
+					<label class='stalist-tab-dan-label' for='tabDanRi'>り</label>
+					<input id='tabDanRu' type='radio' name='tabDanName' value='る'>
+					<label class='stalist-tab-dan-label' for='tabDanRu'>る</label>
+					<input id='tabDanRe' type='radio' name='tabDanName' value='れ'>
+					<label class='stalist-tab-dan-label' for='tabDanRe'>れ</label>
+					<input id='tabDanRo' type='radio' name='tabDanName' value='ろ'>
+					<label class='stalist-tab-dan-label' for='tabDanRo'>ろ</label>
+				</div>
+				<div id="panelWa" class="stalist-dan-list">
+					<input id='tabDanWa' type='radio' name='tabDanName' value='わ'>
+					<label class='stalist-tab-dan-label' for='tabDanWa'>わ</label>
+				</div>
+				<hr />
+
+				<div id="panelDetailA" class="panel-detail-dan"></div>
+				<div id="panelDetailI" class="panel-detail-dan"></div>
+				<div id="panelDetailU" class="panel-detail-dan"></div>
+				<div id="panelDetailE" class="panel-detail-dan"></div>
+				<div id="panelDetailO" class="panel-detail-dan"></div>
+				<div id="panelDetailKa" class="panel-detail-dan"></div>
+				<div id="panelDetailKi" class="panel-detail-dan"></div>
+				<div id="panelDetailKu" class="panel-detail-dan"></div>
+				<div id="panelDetailKe" class="panel-detail-dan"></div>
+				<div id="panelDetailKo" class="panel-detail-dan"></div>
+				<div id="panelDetailSa" class="panel-detail-dan"></div>
+				<div id="panelDetailSi" class="panel-detail-dan"></div>
+				<div id="panelDetailSu" class="panel-detail-dan"></div>
+				<div id="panelDetailSe" class="panel-detail-dan"></div>
+				<div id="panelDetailSo" class="panel-detail-dan"></div>
+				<div id="panelDetailTa" class="panel-detail-dan"></div>
+				<div id="panelDetailTi" class="panel-detail-dan"></div>
+				<div id="panelDetailTu" class="panel-detail-dan"></div>
+				<div id="panelDetailTe" class="panel-detail-dan"></div>
+				<div id="panelDetailTo" class="panel-detail-dan"></div>
+				<div id="panelDetailNa" class="panel-detail-dan"></div>
+				<div id="panelDetailNi" class="panel-detail-dan"></div>
+				<div id="panelDetailNu" class="panel-detail-dan"></div>
+				<div id="panelDetailNe" class="panel-detail-dan"></div>
+				<div id="panelDetailNo" class="panel-detail-dan"></div>
+				<div id="panelDetailHa" class="panel-detail-dan"></div>
+				<div id="panelDetailHi" class="panel-detail-dan"></div>
+				<div id="panelDetailHu" class="panel-detail-dan"></div>
+				<div id="panelDetailHe" class="panel-detail-dan"></div>
+				<div id="panelDetailHo" class="panel-detail-dan"></div>
+				<div id="panelDetailMa" class="panel-detail-dan"></div>
+				<div id="panelDetailMi" class="panel-detail-dan"></div>
+				<div id="panelDetailMu" class="panel-detail-dan"></div>
+				<div id="panelDetailMe" class="panel-detail-dan"></div>
+				<div id="panelDetailMo" class="panel-detail-dan"></div>
+				<div id="panelDetailYa" class="panel-detail-dan"></div>
+				<div id="panelDetailYu" class="panel-detail-dan"></div>
+				<div id="panelDetailYo" class="panel-detail-dan"></div>
+				<div id="panelDetailRa" class="panel-detail-dan"></div>
+				<div id="panelDetailRi" class="panel-detail-dan"></div>
+				<div id="panelDetailRu" class="panel-detail-dan"></div>
+				<div id="panelDetailRe" class="panel-detail-dan"></div>
+				<div id="panelDetailRo" class="panel-detail-dan"></div>
+				<div id="panelDetailWa" class="panel-detail-dan"></div>
+			</div>
+			<!-- 50音から検索 ここまで -->
+		</div>
+
+		<!-- 運行情報メニューセクション ここから -->
+		<section id="commonUnkouInfoMenu" data-url="./call_common_unkou_info_menu.html"></section>
+		<!-- 運行情報メニューセクション ここまで -->
+
+		<!-- ご利用上注意のセクション ここから -->
+		<section id="commonAttention">
+			<h2 class="common-subtitle toggle">ご利用上の注意</h2>
+			<div id="commonAttentionBody" class="common-contents-frame" data-url="./call_goriyo_timetable.html"></div>
+		</section>
+		<!-- ご利用上注意のセクション ここまで -->
+
+		<!-- お知らせダイアログ　ここから -->
+		<section id="oshiraseDetail">
+			<div class="dialog-outer">
+				<div class="dialog">
+					<h2 class="common-subtitle header">お知らせ<span class="close"><img src="./images/home/close.svg" alt="閉じる"></span></h2>
+					<div id="oshiraseDetailMain">
+						<div class="text"></div>
+						<div class="dialog-btn-contents">
+							<div class="common-button close">閉じる</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<!-- お知らせダイアログ　ここまで -->
+
+		<p id="commonPageTop"><span class="common-arrow common-up"></span></p>
+	</div>
+<script type="text/javascript" src="/_Incapsula_Resource?SWJIYLWA=719d34d31c8e3a6e6fffd425f7e032f3&ns=14&cb=1825463835" async></script></body>
+</html>

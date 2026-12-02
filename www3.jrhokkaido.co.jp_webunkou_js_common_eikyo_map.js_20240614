@@ -1,0 +1,81 @@
+/**
+ * 影響エリアマップセクションの表示制御に関する共通処理を記述したファイルです。
+ *
+ * 以下のページで使用します。
+ *  1. トップページ
+ *  2. エリアページ
+ *  3. 線区ページ
+ */
+
+/**
+ * 読み込んだ影響マップ用列車運行情報JSONファイルの内容を保持する変数。
+ * 本日用と明日用で2回ファイルアクセスしないよう、初回読み込み時にこの変数にJSONファイルの内容を保持する。
+ */
+let dataEikyoMapStatusJson = null;
+
+/**
+ * 影響エリアマップを描画する。
+ * @param obj 影響エリアマップを描画するobject要素。
+ * @param day 影響エリアマップの描画対象日。0:本日、1:明日。
+ */
+function drawEikyoMap(obj, day) {
+	if (!dataEikyoMapStatusJson) { // 影響マップ用列車運行情報JSONファイルを未読込の場合
+		$.getJSON("./json/map/eikyo_map_status.json", data => {
+			dataEikyoMapStatusJson = data;
+			draw(obj, day, dataEikyoMapStatusJson);
+		})
+		.fail(function() {
+			$("#message").html(get_error_message()).show();
+			$("#gaikyo").hide();
+			$(".common-eikyo-map").hide();
+		});
+
+	} else { // 影響マップ用列車運行情報JSONファイルを読込済の場合
+		draw(obj, day, dataEikyoMapStatusJson);
+	}
+
+	/**
+	 * 影響エリアマップを描画する。
+	 * @param obj 影響エリアマップを描画するobject要素。
+	 * @param day 影響エリアマップの描画対象日。0:本日、1:明日。
+	 * @param data 影響マップ用列車運行情報JSONデータ。
+	 */
+	function draw(obj, day, data) {
+		// 描画対象日の列車運行情報を取得する。
+		const list = !day ? data.today : data.tomorrow;
+		// 影響エリアマップを描画する。
+		const map = obj.getSVGDocument();
+		// 影響エリアマップ内の区間分ループ
+		Array.from(map.getElementById("kukan").children).forEach(row => {
+			// 影響エリアマップ内の区間とJSONの区間が一致するデータを抽出
+			let result = list.find((v) => v.kukan === Number(row.getAttribute("data-key")));
+			if (typeof result !== "undefined") {
+				if(typeof result.status == "number"){ //数値以外は設定しない
+					// 運行情報の値を設定
+					row.setAttribute("data-status", result.status);
+				}
+			}
+		});
+		// 線を並べ替える。（通常区間と運休区間の線が重なるケースがあるので、その場合は運休区間が上になるようにする）
+		map.querySelectorAll("path[data-status='1']").forEach(path => { path.parentElement.appendChild(path); });
+		map.querySelectorAll("path[data-status='2']").forEach(path => { path.parentElement.appendChild(path); });
+		map.querySelectorAll("path[data-status='3']").forEach(path => { path.parentElement.appendChild(path); });
+		// 凡例を編集する。
+		const remarks = $(obj).parent().find(".common-eikyo-map-remarks");
+		if (map.querySelectorAll("path[data-status='1']").length > 0) $(remarks).find("[data-status='1']").show();
+		if (map.querySelectorAll("path[data-status='2']").length > 0) $(remarks).find("[data-status='2']").show();
+		if (map.querySelectorAll("path[data-status='3']").length > 0) $(remarks).find("[data-status='3']").show();
+		if (map.querySelectorAll("path[data-status='9']").length > 0) $(remarks).find("[data-status='9']").show();
+		//注意書きを編集する。
+		const note = $(obj).parent().find(".common-eikyo-map-note");
+		if (map.querySelectorAll("path[data-status='2']").length > 0 ||map.querySelectorAll("path[data-status='3']").length > 0 ||map.querySelectorAll("path[data-status='9']").length > 0) {note.show();}
+		if (map.querySelectorAll("path").length > 0) $(remarks).css("display", "flex");
+		// 凡例の表示が一つもなければ凡例の領域を非表示にする
+		if ((map.querySelectorAll("path[data-status='1']").length <= 0)
+			&& (map.querySelectorAll("path[data-status='2']").length <= 0)
+			&& (map.querySelectorAll("path[data-status='3']").length <= 0)
+			&& (map.querySelectorAll("path[data-status='9']").length <= 0)) {
+				$(remarks).css("visibility", "hidden");
+		}
+	}
+}

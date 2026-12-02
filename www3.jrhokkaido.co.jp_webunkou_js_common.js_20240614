@@ -1,0 +1,313 @@
+﻿window.onscroll = function(){
+	if ($(this).scrollTop() > 100) {  //100pxスクロールしたら表示
+		$("#commonPageTop").fadeIn();
+	} else {
+		$("#commonPageTop").fadeOut();
+	}
+};
+
+$(function ($) {
+	// 列車運行情報メンテナンスJSONファイルを読み込んで、メンテナンスページに切り替えるか判定
+	load_maintenance_json();
+
+	// 言語コードを取得する。
+	const lang = document.documentElement.dataset.lang;
+
+	// ヘッダーを埋め込み表示する。
+	if ($("header").length) {
+		const url = (lang === "ja" ? "./call_common_header.html" : "./call_common_header_" + lang + ".html");
+		// ヘッダーを埋め込み表示する。
+		$("header").load(url, function() {
+			// ヘッダーの｢メニュー(開く)｣アイコンをクリックしたときのイベントを追加する。
+			$(document).on("click", "#headerMenuOpen", function() {
+				// 運行情報ボックスを開く。
+				$("#menuLayer").stop().slideToggle();
+				// ｢メニュー｣アイコンの｢開く｣｢閉じる｣を切り替える。
+				$("#headerMenuOpen").toggleClass("hide");
+				$("#headerMenuClose").toggleClass("hide");
+			});
+			// ヘッダーの｢メニュー(閉じる)｣アイコンをクリックしたときのイベントを追加する。
+			$(document).on("click", "#headerMenuClose, #menuLayer", function() {
+				// 運行情報ボックスを閉じる。
+				$("#menuLayer").stop().slideToggle("fast");
+				// ｢メニュー｣アイコンの｢開く｣｢閉じる｣を切り替える。
+				$("#headerMenuOpen").toggleClass("hide");
+				$("#headerMenuClose").toggleClass("hide");
+			});
+		});
+	}
+
+	// ｢お知らせ｣を埋め込み表示する。
+	if ($("#commonOshiraseContents").length) {
+		const url = $("#commonOshiraseContents").data("url");
+		// ｢お知らせ｣を埋め込み表示する。
+		$("#commonOshiraseContents").load(url, function() {
+			if ($("#commonOshiraseContents").children().length) {
+				$("#commonOshirase").show();
+				// お知らせのサイズによって子要素の横幅を設定する。
+				set_oshirase_width();
+			}
+			// 表示する内容が存在する場合、｢お知らせ｣に表示／非表示切替イベントを追加する。
+			$(document).on("click", "#commonOshirase .toggle", function() {
+				$(this).next().stop().slideToggle();
+				$(this).toggleClass("open");
+			});
+		});
+	}
+
+	// ｢ご利用上の注意｣を埋め込み表示する。
+	if ($("#commonAttentionBody").length) {
+		const url = $("#commonAttentionBody").data("url");
+		// ｢ご利用上の注意｣を埋め込み表示する。
+		$("#commonAttentionBody").load(url, function() {
+			if (!$("#commonAttentionBody").children().length) {
+				$("#commonAttention").hide();
+			}
+			// 表示する内容が存在する場合、｢ご利用上の注意｣に表示／非表示切替イベントを追加する。
+			$(document).on("click", "#commonAttention .common-subtitle.toggle", function() {
+				$(this).next().stop().slideToggle();
+				$(this).toggleClass("open");
+			});
+		});
+	}
+
+	// ｢運行情報メニュー｣を埋め込み表示する。
+	if ($("#commonUnkouInfoMenu").length) {
+		const url = $("#commonUnkouInfoMenu").data("url");
+		// ｢運行情報メニュー｣を埋め込み表示する。
+		$("#commonUnkouInfoMenu").load(url, function() {
+			// ページにエリア属性が指定されている場合、｢各駅運行情報｣ボタンにエリア指定パラメータを埋め込む。
+			set_area_parameter();
+		});
+		// ｢運行情報メニュー｣のTwitterボタンを押下したときの動き
+		$(document).on("click", function(event) {
+			if(!$(event.target).closest("#unkouInfoMenuList li.twitter div").length) {
+				$("#unkouInfoMenuList li.twitter ul").hide();
+			} else {
+				if ($("#unkouInfoMenuList li.twitter ul").is(":visible")) {
+					$("#unkouInfoMenuList li.twitter ul").hide();
+				} else {
+					$("#unkouInfoMenuList li.twitter ul").show();
+				}
+			}
+		});
+	}
+
+	// バブリングを停止
+	$(document).on("click", "#menuLayer .menu", function(event) {
+		event.stopPropagation();
+	});
+
+	// 画面右下の｢↑｣アイコンをクリックしたときのイベントを追加する。
+	$(document).on("click", "#commonPageTop", function() {
+		window.scroll({top: 0, behavior: "smooth"});
+	});
+
+	// パンくずリストをスクロールしたときの動き
+	$(".common-breadcrumb-list").on("scroll", function() {
+		let sum = $(".common-breadcrumb").width() + document.querySelector(".common-breadcrumb-list").scrollLeft;
+		if (sum == document.querySelector(".common-breadcrumb-list").scrollWidth) {
+			// 一番左までスクロールされた場合、半透明の要素を非表示
+			$(".common-breadcrumb-transparent").css( { display: "none" });
+		} else {
+			$(".common-breadcrumb-transparent").css( { display: "block" });
+		}
+	});
+
+	$("#commonTestOshiraseContents").load($("#commonTestOshiraseContents").data("url"), function() {});
+});
+
+/*
+ * 列車運行情報メンテナンスJSONファイルを読み込んで、メンテナンスページに切り替えるか判定を行う。
+ */
+function load_maintenance_json() {
+	$.getJSON("./mainte/maintenance.json", (data) => {
+		if (data.status == 1) {
+			// 言語コードを取得する。
+			const lang = document.documentElement.dataset.lang;
+			const url = (lang === "ja" ? "./mainte/maintenance.html" : "./mainte/maintenance_" + lang + ".html");
+			// メンテナンスページを表示する。
+			window.location.replace(url);
+		}
+	});
+}
+
+/**
+ * ページにエリア属性が指定されている場合、｢各駅運行情報｣ボタンにエリア指定パラメータを埋め込む。
+ */
+function set_area_parameter() {
+	if ($("#stationListLink").length) {
+		const area = get_area();
+		if (area) {
+			const href = $("#stationListLink").attr("href") + "?a=" + area;
+			$("#stationListLink").attr("href", href);
+		}
+	}
+}
+
+/**
+ * URL、パラメータから該当エリア取得します。
+ *
+ * 以下のページで使用します。
+ *  1. エリアページ
+ *  2. 線区ページ
+ */
+function get_area() {
+	let area = "";
+	let param = location.search;
+	let url = location.href;
+
+	if (url.indexOf("senku") != -1) {
+		// 線区ページ
+		let param_senku = "";
+		if(param.indexOf("?id=") != -1){
+			param_senku = new URL(window.location.href).searchParams.get("id");
+			var result = Number(param_senku);
+			if (!isNaN(result)) {
+				if (1 <= result && result <= 4) area = "1";		// 札幌近郊
+				if (5 <= result && result <= 10) area = "2";	// 道央エリア
+				if (11 <= result && result <= 13) area = "3";	// 道南エリア
+				if (14 <= result && result <= 18) area = "4";	// 道北エリア
+				if (19 <= result && result <= 23) area = "5";	// 道東エリア
+				if (result == 24) area = "6";				 	// 北海道新幹線
+			}
+		}
+	}
+
+	// エリアページ
+	if (url.indexOf("area_spo") != -1) area = "1";		// 札幌近郊
+	if (url.indexOf("area_doo") != -1) area = "2";		// 道央エリア
+	if (url.indexOf("area_donan") != -1) area = "3";	// 道南エリア
+	if (url.indexOf("area_dohoku") != -1) area = "4";	// 道北エリア
+	if (url.indexOf("area_doto") != -1) area = "5";		// 道東エリア
+
+	return area;
+}
+
+/**
+ * エラーメッセージを取得します。
+ *
+ * 以下のページで使用します。
+ *  1. トップページ
+ *  2. エリアページ
+ *  3. 線区ページ
+ *  4. 駅検索ページ
+ *  5. 各駅運行情報ページ
+ *  6. マイページ
+ */
+function get_error_message() {
+	let lang = document.documentElement.dataset.lang;
+	let errormessage = "";
+	if (lang == "ja") errormessage = "<h2 class='msg-bg'>データを取得できませんでした。</h2>";
+	if (lang == "en") errormessage = "<h2 class='msg-bg'>Failed to acquire data.</h2>";
+	if (lang == "tc") errormessage = "<h2 class='msg-bg'>無法取得資訊。</h2>";
+	if (lang == "sc") errormessage = "<h2 class='msg-bg'>无法取得信息。</h2>";
+	if (lang == "kr") errormessage = "<h2 class='msg-bg'>데이터를 취득하지 못했습니다.</h2>";
+
+	return errormessage;
+}
+
+/**
+ * 各言語の駅名に該当する項目を取得します。
+ *
+ * 以下のページで使用します。
+ *  1. 駅検索ページ
+ *  2. 各駅運行情報ページ
+ */
+function get_eki_name(_eki) {
+	let lang = document.documentElement.dataset.lang;
+	let ekiName = "";
+	if (lang == "ja") ekiName = _eki.ja;
+	if (lang == "en") ekiName = _eki.en;
+	if (lang == "tc") ekiName = _eki.tc;
+	if (lang == "sc") ekiName = _eki.sc;
+	if (lang == "kr") ekiName = _eki.kr;
+
+	return ekiName;
+}
+
+/**
+ * 各言語の本日タブに該当する文字列を取得します。
+ *
+ * 以下のページで使用します。
+ *  1. トップページ
+ *  2. エリアページ
+ *  3. 線区ページ
+ *  4. 各駅運行情報ページ
+ */
+function get_today_str() {
+	let lang = document.documentElement.dataset.lang;
+	let todayStr = "";
+	if (lang == "ja") todayStr = "本日";
+	if (lang == "en") todayStr = "Today";
+	if (lang == "tc") todayStr = "今天";
+	if (lang == "sc") todayStr = "今天";
+	if (lang == "kr") todayStr = "오늘";
+
+	return todayStr;
+}
+
+/**
+ * 各言語の明日タブに該当する文字列を取得します。
+ *
+ * 以下のページで使用します。
+ *  1. トップページ
+ *  2. エリアページ
+ *  3. 線区ページ
+ *  4. 各駅運行情報ページ
+ */
+function get_tomorrow_str() {
+	let lang = document.documentElement.dataset.lang;
+	let tomorrowStr = "";
+	if (lang == "ja") tomorrowStr = "明日";
+	if (lang == "en") tomorrowStr = "Tomorrow";
+	if (lang == "tc") tomorrowStr = "明天";
+	if (lang == "sc") tomorrowStr = "明天";
+	if (lang == "kr") tomorrowStr = "내일";
+
+	return tomorrowStr;
+}
+
+/**
+ * サーバーの日時を取得する。
+ */
+function get_server_date(callback){
+	$.ajaxSetup({ async: false });
+	$.ajax({
+		type : 'HEAD',
+		url :  window.location.href,
+		cache : false
+	}).done(function(data, textStatus, xhr) {
+		try {
+			var date = new Date(xhr.getResponseHeader("Date"));
+		} catch(e) {
+			var date = new Date();
+		}
+		callback(date);
+	}).fail(function() {
+		var date = new Date();
+		callback(date);
+	});
+	$.ajaxSetup({ async: true });
+}
+
+/**
+ * サーバーの日時を取得する。（非同期）
+ */
+function get_server_date_async(callback){
+	$.ajax({
+		type : 'HEAD',
+		url :  window.location.href,
+		cache : false
+	}).done(function(data, textStatus, xhr) {
+		try {
+			var date = new Date(xhr.getResponseHeader("Date"));
+		} catch(e) {
+			var date = new Date();
+		}
+		callback(date);
+	}).fail(function() {
+		var date = new Date();
+		callback(date);
+	});
+}

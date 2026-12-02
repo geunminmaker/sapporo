@@ -1,0 +1,111 @@
+$(function ($) {
+	// 駅名検索に必要なマスタを読み込む。
+	$.when(
+		$.getJSON("./json/master/eki_master.json"),
+		$.getJSON("./json/master/eki_jogai_master.json")
+	)
+	.done(function(ekiMstData, jogaiMstData) {
+		createEkiNameSearchSection(ekiMstData[0], jogaiMstData[0], $("#searchInput")[0], $("#ekiNameSearchList")[0]);
+	});
+});
+/**
+ * 駅マスタと駅除外マスタをもとに、駅検索ボックスを作成する。
+ * 駅検索ボックスは、入力となる①駅名テキストボックスと、出力となる②駅名リストボックスの、2つの要素で構成する。
+ * 	①駅名テキストボックス	<input type="text" id="searchInput">
+ * 	②駅名リストボックス	<ul id="ekiNameSearchList" for="searchInput"></ul>
+ * @param ekiMasterJson 駅マスタJSON。
+ * @param ekiJogaiMasterJson 駅除外マスタJSON。
+ * @param inputElement 駅名テキストボックス。
+ * @param listElement 駅名リストボックス。
+ */
+function createEkiNameSearchSection(ekiMasterJson, ekiJogaiMasterJson, inputElement, listElement) {
+	// 駅名テキストボックスの入力内容を変更したときの動きを定義する。
+	$(inputElement).on("input", () => createEkiNameList(ekiMasterJson, ekiJogaiMasterJson, inputElement, listElement));
+	// 駅名テキストボックスにフォーカスしたときの動きを定義する。
+	$(inputElement).on("focus", () => createEkiNameList(ekiMasterJson, ekiJogaiMasterJson, inputElement, listElement));
+	// 駅名テキストボックスをクリックしたときの動きを定義する。
+	$(inputElement).on("click", () => createEkiNameList(ekiMasterJson, ekiJogaiMasterJson, inputElement, listElement));
+	// 駅名テキストボックスからフォーカスアウトしたときの動きを定義する。
+	$(inputElement).on("focusout", () => {
+		// 移動先のフォーカスが駅名リストボックスの場合は何もしない。
+		if ($(event.relatedTarget).closest(listElement).length) return;
+		// 駅名リストボックスを非表示にする。
+		$(listElement).hide();
+	});
+	// 駅名リストボックスからフォーカスアウトしたときの動きを定義する。
+	$(listElement).on("focusout", () => {
+		// 移動先のフォーカスが駅名テキストボックスの場合は何もしない。
+		if ($(event.relatedTarget).closest(inputElement).length) return;
+		// 移動先のフォーカスが駅名リストボックスの場合は何もしない。
+		if ($(event.relatedTarget).closest(listElement).length) return;
+		// 駅名リストボックスを非表示にする。
+		$(listElement).hide();
+	});
+	// 駅リストをクリックしたときの動きを定義する。
+	$(listElement).on("mousedown", 'li', function() {
+		// クリックした駅の時刻表ページに遷移
+		$(inputElement).val($(this).text());
+		$(listElement).hide();
+		let lang = document.documentElement.dataset.lang;
+		if (lang == "ja") window.location.href = "./timetable.html?id=" + ($(this).attr('value'));
+		else window.location.href = "./timetable_" + lang + ".html?id=" + ($(this).attr('value'));
+	});
+
+	/**
+	 * 駅マスタと駅除外マスタをもとに、駅名リストボックスを作成する。
+	 * @param ekiMasterJson 駅マスタJSON。
+	 * @param ekiJogaiMasterJson 駅除外マスタJSON。
+	 * @param inputElement 駅名テキストボックス。
+	 * @param listElement 駅名リストボックス。
+	 */
+	function createEkiNameList(ekiMasterJson, ekiJogaiMasterJson, inputElement, listElement) {
+		// 入力値を取得する。
+		const inputText = inputElement.value.toUpperCase();
+		// 未入力の場合はリストを表示せず処理終了する。
+		if (!inputText.length) {
+			$(listElement).hide();
+			return;
+		}
+		// リストに表示する駅の配列を生成する。
+		let ekiNameList = [];
+		// 「駅名（日本語表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.ja.toUpperCase().includes(inputText)));
+		// 「駅名（英語表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.en.toUpperCase().includes(inputText)));
+		// 「駅名（繁体字表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.tc.toUpperCase().includes(inputText)));
+		// 「駅名（簡体字表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.sc.toUpperCase().includes(inputText)));
+		// 「駅名（韓国語表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.kr.toUpperCase().includes(inputText)));
+		// 「駅名（ひらがな表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.hira.toUpperCase().includes(inputText)));
+		// 「駅名（カタカナ表記）」と部分一致しているデータを追加する。
+		Array.prototype.push.apply(ekiNameList, ekiMasterJson.filter(v => v.kata.toUpperCase().includes(inputText)));
+		// 駅除外マスタに存在する駅を除外する。
+		ekiNameList = ekiNameList.filter(ekiNameRow => !ekiJogaiMasterJson.filter(jogaiRow => jogaiRow.key === ekiNameRow.key && jogaiRow.jogai).length);
+		// 検索対象外の駅を除外する。
+		ekiNameList = ekiNameList.filter(v => v.srcF);
+		// 重複する要素を削除する。
+		ekiNameList = ekiNameList.filter((row, item) => ekiNameList.indexOf(row) === item);
+		// 駅キーの順に並べ替える。
+		const lang = document.documentElement.dataset.lang;
+		ekiNameList = ekiNameList.sort((x, y) => x.hira.localeCompare(y.no, lang));
+		// 該当件数が0件の場合はリストを表示せず処理終了する。
+		if (!ekiNameList.length) {
+			$(listElement).hide();
+			return;
+		}
+		// リストの内容をクリアする。
+		$(listElement).empty();
+		// リストに項目を追加する。
+		for (i = 0; i < ekiNameList.length && i < 10; i++) {
+			const item = document.createElement("li");
+			item.textContent = ekiNameList[i][lang];
+			item.setAttribute("value", ekiNameList[i].key);
+			listElement.append(item);
+		}
+		// リストを表示する。
+		$(listElement).show();
+	}
+}

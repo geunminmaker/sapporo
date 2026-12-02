@@ -1,0 +1,428 @@
+window.onresize = function () {
+	// お知らせのサイズによって子要素の横幅を設定する。
+	set_oshirase_width();
+};
+
+/*
+ * 本日／明日ボタンの日付を設定する。（エリア用）
+ */
+function set_area_todaynext_tab(_param_area, _data) {
+	$("#areaSenkuTabTodayLabel").html(get_today_str() + "（" + _data.today.dateText + "）");
+	$("#areaSenkuTabNextLabel").html(get_tomorrow_str() + "（" + _data.tomorrow.dateText + "）");
+	$("#areaSenkuTabTodayLabel2").html(get_today_str() + "（" + _data.today.dateText + "）");
+	$("#areaSenkuTabNextLabel2").html(get_tomorrow_str() + "（" + _data.tomorrow.dateText + "）");
+
+	// アイコンを設定
+	let today_icon = "";
+	let next_icon = "";
+
+	if (_param_area == "1") {
+		// 札幌近郊
+		today_icon = _data.today.areaStatus.spo;
+		next_icon = _data.tomorrow.areaStatus.spo;
+	} else if (_param_area == "2") {
+		// 道央エリア
+		today_icon = _data.today.areaStatus.doo;
+		next_icon = _data.tomorrow.areaStatus.doo;
+	} else if (_param_area == "3") {
+		// 道南エリア
+		today_icon = _data.today.areaStatus.donan;
+		next_icon = _data.tomorrow.areaStatus.donan;
+	} else if (_param_area == "4") {
+		// 道北エリア
+		today_icon = _data.today.areaStatus.dohoku;
+		next_icon = _data.tomorrow.areaStatus.dohoku;
+	} else if (_param_area == "5") {
+		// 道東エリア
+		today_icon = _data.today.areaStatus.doto;
+		next_icon = _data.tomorrow.areaStatus.doto;
+	}
+
+	$("#areaSenkuTabTodayImg").attr("src", set_icon(today_icon));
+	$("#areaSenkuTabNextImg").attr("src", set_icon(next_icon));
+	$("#areaSenkuTabTodayImg2").attr("src", set_icon(today_icon));
+	$("#areaSenkuTabNextImg2").attr("src", set_icon(next_icon));
+
+	function set_icon(status) {
+		if (status == 0) return "./images/home/01.svg";
+		else if (status == 1) return "./images/home/02.svg";
+		else return "./images/home/03.svg";
+	}
+}
+
+/**
+ * 指定したエリアの列車運行情報アイコンを取得する。
+ *
+ * @param area エリアコード値。
+ * @param areaStatusArray 各エリアの列車運行情報を保持したオブジェクト。連想配列にて列車運行情報のコード値を保持している。
+ *						  データ例: { "spo": 1, "doo": 0, "donan": 1, "dohoku": 0, "doto": 0, "shin": 1 }
+ * @return 列車運行情報アイコン要素。<img>タグ要素を返却する。
+ */
+function getAreaIconImgElement(area, areaStatusArray) {
+	switch (Number(area)) {
+		case 1:
+			// 札幌近郊
+			return getIconImgElement(areaStatusArray.spo);
+		case 2:
+			// 道央エリア
+			return getIconImgElement(areaStatusArray.doo);
+		case 3:
+			// 道南エリア
+			return getIconImgElement(areaStatusArray.donan);
+		case 4:
+			// 道北エリア
+			return getIconImgElement(areaStatusArray.dohoku);
+		case 5:
+			// 道東エリア
+			return getIconImgElement(areaStatusArray.doto);
+		case 6:
+			// 北海道新幹線
+			return getIconImgElement(areaStatusArray.shin);
+	}
+}
+
+/**
+ * 指定した線区の列車運行情報アイコンを取得する。
+ *
+ * @param senku 線区コード値。
+ * @param areaStatusArray 各エリアの列車運行情報を保持したオブジェクト。連想配列にて列車運行情報のコード値を保持している。
+ *						  データ例: { "spo": 1, "doo": 0, "donan": 1, "dohoku": 0, "doto": 0, "shin": 1 }
+ * @param senkuStatusArray 各線区の列車運行情報を保持したオブジェクト。連想配列にて列車運行情報のコード値を保持している。
+ *						   データ例: { "express": 0, "airport": 1, "hakochise": 1, "gakuen": 0 }
+ * @return 列車運行情報アイコン要素。<img>タグ要素を返却する。
+ */
+function getSenkuIconImgElement(senku, areaStatusArray, senkuStatusArray) {
+	switch (Number(senku)) {
+		case 1:
+		case 5:
+		case 11:
+		case 14:
+		case 19:
+			// 特急列車
+			return getIconImgElement(senkuStatusArray.express);
+		case 2:
+		case 6:
+			// 快速エアポート
+			return getIconImgElement(senkuStatusArray.airport);
+		case 3:
+		case 7:
+			// 函館・千歳線
+			return getIconImgElement(senkuStatusArray.hakochise);
+		case 4:
+		case 8:
+			// 学園都市線
+			return getIconImgElement(senkuStatusArray.gakuen);
+		case 9:
+			// 室蘭線
+			return getIconImgElement(senkuStatusArray.muroran);
+		case 10:
+			// 日高線
+			return getIconImgElement(senkuStatusArray.hidaka);
+		case 12:
+			// 函館ライナー
+			return getIconImgElement(senkuStatusArray.hakodateLiner);
+		case 13:
+			// 函館線
+			return getIconImgElement(senkuStatusArray.hakodate);
+		case 15:
+			// 宗谷線
+			return getIconImgElement(senkuStatusArray.soya);
+		case 16:
+			// 石北線
+			return getIconImgElement(senkuStatusArray.sekihoku);
+		case 17:
+			// 富良野線
+			return getIconImgElement(senkuStatusArray.furano);
+		case 20:
+			// 石勝線
+			return getIconImgElement(senkuStatusArray.sekisho);
+		case 21:
+			// 根室線
+			return getIconImgElement(senkuStatusArray.nemuro);
+		case 22:
+			// 根室線（花咲線）
+			return getIconImgElement(senkuStatusArray.hanasaki);
+		case 23:
+			// 釧網線
+			return getIconImgElement(senkuStatusArray.senmo);
+		case 24:
+			// 北海道新幹線
+			return getIconImgElement(areaStatusArray.shin);
+	}
+}
+
+/*
+ * 概況を設定する。（エリア用）
+ */
+function set_area_gaikyo(_data) {
+	// 本日分の概況
+	if (_data.today.gaikyo.length > 0 || _data.today.areaComments.length > 0) {
+		// 概況のリストを作成する
+		create_gaikyo(_data.today.gaikyo, "#todayGaikyo");
+
+		// エリアコメントのリストを作成する
+		_data.today.areaComments.forEach(row => {
+			var today_area_comments = "";
+			today_area_comments += "<div>" + row.comment + "</div>";
+			$("#todayGaikyo").append(today_area_comments);
+		});
+	} else {
+		$("#todayGaikyo").append("<ul class='gaikyo-list'><li>" + get_gaikyo_info_message() + "</li></ul>");
+	}
+
+	// 翌日分の概況
+	if (_data.tomorrow.gaikyo.length > 0 || _data.tomorrow.areaComments.length > 0) {
+		// 概況のリストを作成する
+		create_gaikyo(_data.tomorrow.gaikyo, "#nextGaikyo");
+
+		// エリアコメントのリストを作成する
+		_data.tomorrow.areaComments.forEach(row => {
+			var next_area_comments = "";
+			next_area_comments += "<div>" + row.comment + "</div>";
+			$("#nextGaikyo").append(next_area_comments);
+		});
+	} else {
+		$("#nextGaikyo").append("<ul class='gaikyo-list'><li>" + get_gaikyo_info_message() + "</li></ul>");
+	}
+}
+
+/*
+ * 概況を設定する。（線区用）
+ */
+function set_senku_gaikyo(_data) {
+	// 本日分の概況
+	if (_data.today.gaikyo.length > 0) {
+		// 概況のリストを作成する
+		create_gaikyo(_data.today.gaikyo, "#todayGaikyo");
+	} else {
+		$("#todayGaikyo").append("<ul class='gaikyo-list'><li>" + get_gaikyo_info_message() + "</li></ul>");
+	}
+
+	// 翌日分の概況
+	if (_data.tomorrow.gaikyo.length > 0) {
+		// 概況のリストを作成する
+		create_gaikyo(_data.tomorrow.gaikyo, "#nextGaikyo");
+	} else {
+		$("#nextGaikyo").append("<ul class='gaikyo-list'><li>" + get_gaikyo_info_message() + "</li></ul>");
+	}
+}
+
+/*
+ * JSONデータ内の概況からリストを作成する。
+ */
+function create_gaikyo(_gaikyoArray, _id) {
+	_gaikyoArray.forEach(row => {
+		var gaikyo_html = "";
+		gaikyo_html += create_gaikyo_html(row);
+		$(_id).append(gaikyo_html);
+	});
+	function create_gaikyo_html(_row) {
+		var gaikyo_html = "<ul class='gaikyo-list'>";
+		if (_row.time) gaikyo_html += "<li>" + _row.time + "</li>";
+		if (_row.title) gaikyo_html += "<li>" + _row.title + "</li>";
+		if (_row.honbun) gaikyo_html += "<li>" + _row.honbun + "</li>";
+
+		var area_html = '';
+		let lang = document.documentElement.dataset.lang;
+		if (lang == "ja") {
+			if (_row.eikyo.spo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>札幌近郊</li>"
+			if (_row.eikyo.doo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道央エリア</li>"
+			if (_row.eikyo.donan == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道南エリア</li>"
+			if (_row.eikyo.dohoku == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道北エリア</li>"
+			if (_row.eikyo.doto == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道東エリア</li>"
+
+			if (area_html.length > 0) {
+				gaikyo_html += "<li class='common-color-red'>※以下のエリアに影響があります。</li>";
+				gaikyo_html += area_html;
+			}
+		}
+		if (lang == "en") {
+			if (_row.eikyo.spo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>Sapporo area</li>"
+			if (_row.eikyo.doo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>Central Hokkaido area</li>"
+			if (_row.eikyo.donan == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>Southern Hokkaido area</li>"
+			if (_row.eikyo.dohoku == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>Northern Hokkaido area</li>"
+			if (_row.eikyo.doto == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>Eastern Hokkaido area</li>"
+
+			if (area_html.length > 0) {
+				gaikyo_html += "<li class='common-color-red'>*The affected area(s) is (are) as follows:</li>";
+				gaikyo_html += area_html;
+			}
+		}
+		if (lang == "tc") {
+			if (_row.eikyo.spo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>札幌近郊</li>"
+			if (_row.eikyo.doo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道央區域</li>"
+			if (_row.eikyo.donan == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道南區域</li>"
+			if (_row.eikyo.dohoku == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道北區域</li>"
+			if (_row.eikyo.doto == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道東區域</li>"
+
+			if (area_html.length > 0) {
+				gaikyo_html += "<li class='common-color-red'>※以下區域受到影響。</li>";
+				gaikyo_html += area_html;
+			}
+		}
+		if (lang == "sc") {
+			if (_row.eikyo.spo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>札幌近郊</li>"
+			if (_row.eikyo.doo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道央区域</li>"
+			if (_row.eikyo.donan == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道南区域</li>"
+			if (_row.eikyo.dohoku == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道北区域</li>"
+			if (_row.eikyo.doto == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>道东区域</li>"
+
+			if (area_html.length > 0) {
+				gaikyo_html += "<li class='common-color-red'>※以下区域受到影响。</li>";
+				gaikyo_html += area_html;
+			}
+		}
+		if (lang == "kr") {
+			if (_row.eikyo.spo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>삿포로 근교</li>"
+			if (_row.eikyo.doo == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>홋카이도 중부지역</li>"
+			if (_row.eikyo.donan == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>홋카이도 남부지역</li>"
+			if (_row.eikyo.dohoku == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>홋카이도 북부지역</li>"
+			if (_row.eikyo.doto == 1)	area_html += "<li class='common-color-red gaikyo-list-area'>홋카이도 동부지역</li>"
+
+			if (area_html.length > 0) {
+				gaikyo_html += "<li class='common-color-red'>※아래 지역에 영향이 있습니다.</li>";
+				gaikyo_html += area_html;
+			}
+		}
+
+		gaikyo_html += "</ul>"
+		return gaikyo_html;
+	}
+}
+
+/*
+ * エリアコードに応じた線区別運行情報リストを作成する。
+ */
+function load_senku_name_json(_param_area, _data) {
+	function set_icon(status) {
+		if (status == 0) return "./images/home/01.svg";
+		else if (status == 1) return "./images/home/02.svg";
+		else return "./images/home/03.svg";
+	}
+	function create_list(_sanku_data, _status, is_next) {
+		let lang = document.documentElement.dataset.lang;
+		var html = "<li>";
+		html += "<div class='common-button'>";
+
+		if (lang == "ja") html += "<span class='name'>" + _sanku_data.name.ja +"</span>";
+		if (lang == "en") html += "<span class='name'>" + _sanku_data.name.en +"</span>";
+		if (lang == "tc") html += "<span class='name'>" + _sanku_data.name.tc +"</span>";
+		if (lang == "sc") html += "<span class='name'>" + _sanku_data.name.sc +"</span>";
+		if (lang == "kr") html += "<span class='name'>" + _sanku_data.name.kr +"</span>";
+
+		html += "<img id='senkuStatus" + _sanku_data.senku + "' class='unkou-icon' alt=''";
+		html += "src='" + set_icon(_status) + "'/>";
+
+		if (lang == "ja") html += "<a class='common-button-link' href='./senku.html?id=" + _sanku_data.senku;
+		else html += "<a class='common-button-link' href='./senku_" + lang + ".html?id=" + _sanku_data.senku;
+
+		if (is_next) html += "&day=next";
+		html += "' title='" + _sanku_data.name[lang] + "'></a>";
+		html += "</div>";
+		html += "</li>";
+		return html;
+	}
+
+	$.getJSON("./json/master/senku_name_master.json", sanku_data => {
+		var tyoday_html = "<ul>";
+		var next_html = "<ul>";
+
+		switch (_param_area){
+			case "1":
+				//札幌近郊
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "01"), _data.today.senkuStatus.express, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "02"), _data.today.senkuStatus.airport, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "03"), _data.today.senkuStatus.hakochise, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "04"), _data.today.senkuStatus.gakuen, false);
+				next_html += create_list(sanku_data.find((v) => v.senku == "01"), _data.tomorrow.senkuStatus.express, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "02"), _data.tomorrow.senkuStatus.airport, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "03"), _data.tomorrow.senkuStatus.hakochise, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "04"), _data.tomorrow.senkuStatus.gakuen, true);
+				break;
+			case "2":
+				//道央エリア
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "05"), _data.today.senkuStatus.express, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "06"), _data.today.senkuStatus.airport, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "07"), _data.today.senkuStatus.hakochise, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "08"), _data.today.senkuStatus.gakuen, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "09"), _data.today.senkuStatus.muroran, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "10"), _data.today.senkuStatus.hidaka, false);
+				next_html += create_list(sanku_data.find((v) => v.senku == "05"), _data.tomorrow.senkuStatus.express, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "06"), _data.tomorrow.senkuStatus.airport, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "07"), _data.tomorrow.senkuStatus.hakochise, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "08"), _data.tomorrow.senkuStatus.gakuen, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "09"), _data.tomorrow.senkuStatus.muroran, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "10"), _data.tomorrow.senkuStatus.hidaka, true);
+				break;
+			case "3":
+				//道南エリア
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "11"), _data.today.senkuStatus.express, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "12"), _data.today.senkuStatus.hakodateLiner, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "13"), _data.today.senkuStatus.hakodate, false);
+				next_html += create_list(sanku_data.find((v) => v.senku == "11"), _data.tomorrow.senkuStatus.express, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "12"), _data.tomorrow.senkuStatus.hakodateLiner, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "13"), _data.tomorrow.senkuStatus.hakodate, true);
+				break;
+			case "4":
+				//道北エリア
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "14"), _data.today.senkuStatus.express, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "15"), _data.today.senkuStatus.soya, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "16"), _data.today.senkuStatus.sekihoku, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "17"), _data.today.senkuStatus.furano, false);
+				next_html += create_list(sanku_data.find((v) => v.senku == "14"), _data.tomorrow.senkuStatus.express, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "15"), _data.tomorrow.senkuStatus.soya, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "16"), _data.tomorrow.senkuStatus.sekihoku, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "17"), _data.tomorrow.senkuStatus.furano, true);
+				break;
+			case "5":
+				//道東エリア
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "19"), _data.today.senkuStatus.express, false);
+				tyoday_html += "<li></li>";
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "20"), _data.today.senkuStatus.sekisho, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "21"), _data.today.senkuStatus.nemuro, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "22"), _data.today.senkuStatus.hanasaki, false);
+				tyoday_html += create_list(sanku_data.find((v) => v.senku == "23"), _data.today.senkuStatus.senmo, false);
+				next_html += create_list(sanku_data.find((v) => v.senku == "19"), _data.tomorrow.senkuStatus.express, true);
+				next_html += "<li></li>";
+				next_html += create_list(sanku_data.find((v) => v.senku == "20"), _data.tomorrow.senkuStatus.sekisho, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "21"), _data.tomorrow.senkuStatus.nemuro, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "22"), _data.tomorrow.senkuStatus.hanasaki, true);
+				next_html += create_list(sanku_data.find((v) => v.senku == "23"), _data.tomorrow.senkuStatus.senmo, true);
+				break;
+		}
+
+		tyoday_html += "</ul>";
+		next_html += "</ul>";
+		$("#panelToday04SenkuList").append(tyoday_html);
+		$("#panelNext04SenkuList").append(next_html);
+	})
+	.fail(function() {
+		var errormessage = get_error_message();
+		$('#message').html(errormessage);
+		$('#message').show();
+	});
+}
+
+/*
+ * 各言語の「現在、遅れに関する情報はありません。」に該当するメッセージを取得します。
+ */
+function get_gaikyo_info_message() {
+	let lang = document.documentElement.dataset.lang;
+	let message = "";
+	if (lang == "ja") message = "現在、遅れに関する情報はありません。";
+	if (lang == "en") message = "No information for delays";
+	if (lang == "tc") message = "目前沒有延遲訊息";
+	if (lang == "sc") message = "目前沒有延遲信息";
+	if (lang == "kr") message = "현재 지연에 관한 정보가 없습니다.";
+
+	return message;
+}
+
+/*
+ * お知らせのサイズによって子要素の横幅を設定する。
+ */
+function set_oshirase_width() {
+	let diff = $("#commonOshirase").width() - 137;
+	$("#commonOshirase li > *").css( { width: diff + "px" });
+	$("#commonOshirase time").css( { width: "100px" });
+}

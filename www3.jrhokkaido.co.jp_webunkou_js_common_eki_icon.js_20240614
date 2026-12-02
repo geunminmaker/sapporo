@@ -1,0 +1,58 @@
+/*
+ * 駅アイコン作成部品
+ */
+function get_eki_icon(_kigo, _no, isSenku, isTimetable) {
+	var html_icon = ""
+
+	if (!_kigo || _kigo == "") {
+		if (_no == "01") {
+			// 札幌駅の場合、番号を黒○で囲む
+			html_icon += "<span class='eki-icon icon-01'>";
+		} else {
+			// 上記以外の場合、非表示のアイコンを設定する
+			if (isSenku) {
+				return "<span class='eki-icon kigo-bg'></span>";
+			} else if (isTimetable) {
+				return "";
+			} else {
+				return "<span class='eki-icon'></span>";
+			}
+		}
+	} else {
+		if (isSenku) {
+			html_icon += "<span class='eki-icon icon-" + _kigo +" kigo-bg'>";
+		} else {
+			html_icon += "<span class='eki-icon icon-" + _kigo +"'>";
+		}
+
+		html_icon += "<span class='kigo'>" + _kigo + "</span>";
+	}
+
+	if (_no) {
+		if (_no.indexOf("-") > 0) {
+			// // 引数の「番号」の途中に「-」が含まれている場合、番号部分を表す span 要素に「eda」クラスを付与する。
+			html_icon += "<span class='eda'>" + _no + "</span>";
+		} else {
+			html_icon += "<span>" + _no + "</span>";
+		}
+	}
+
+	html_icon += "</span>";
+
+	return html_icon
+}
+
+/*
+ * 路線アイコン作成部品
+ */
+function get_rosen_eki_icon(paramKigo) {
+
+	var html_icon = ""
+	let kigo = paramKigo ? paramKigo : "";
+
+	html_icon += "<span class='eki-icon icon-" + kigo +" kigo-bg'>";
+	html_icon += "<span class='kigo'>" + kigo + "</span>";
+	html_icon += "</span>";
+
+	return html_icon
+}

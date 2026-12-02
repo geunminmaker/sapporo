@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="JR北海道の列車運行情報を提供しています。">
+	<meta name="keywords" content="JR北海道,JR北海道列車運行情報">
+	<meta name="author" content="北海道旅客鉄道株式会社">
+	<title>列車運行情報｜JR北海道- Hokkaido Railway Company</title>
+	<!-- ヘッダ・フッタ（開始） -->
+	<link rel="stylesheet" href="./css/common_header.css?20240219" type="text/css" media="screen,print">
+	<!-- ヘッダ・フッタ（終了） -->
+	<!-- 共通（開始） -->
+	<link rel="apple-touch-icon" href="https://www3.jrhokkaido.co.jp/apple-touch-icon.png">
+	<link rel="icon" href="https://www3.jrhokkaido.co.jp/favicon.ico" sizes="any">
+	<link rel="icon" type="image/png" href="https://www3.jrhokkaido.co.jp/favicon.png">
+	<link rel="icon" type="image/svg+xml" href="https://www3.jrhokkaido.co.jp/favicon.svg">
+	<link rel="stylesheet" href="./css/common.css?20260314" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_area_operation_section.css?20260314" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_attention_section.css?20240219" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_eikyo_map_section.css?20240219" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_oshirase_section.css?20260314" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_senku_operation_section.css?20240219" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_tab.css?20240219" type="text/css" media="screen,print">
+	<link rel="stylesheet" href="./css/common_unkou_info_menu_section.css?20260314" type="text/css" media="screen,print">
+	<script src="./js/jquery-3.6.4.min.js?20240219"></script>
+	<script src="./js/common.js?20240614"></script>
+	<script src="./js/common_area_operation.js?20240614"></script>
+	<script src="./js/common_area_senku.js?20240614"></script>
+	<script src="./js/common_eikyo_map.js?20240614"></script>
+	<script src="./common/js/ga.js?20240219"></script>
+	<!-- 共通（終了） -->
+	<!-- 専用（開始） -->
+	<link rel="stylesheet" href="./css/area_senku.css?20240219" type="text/css" media="screen,print">
+	<script src="./js/area.js?20240614"></script>
+	<!-- 専用（終了） -->
+	<!--やさしいブラウザ用（開始）-->
+	<script src="./common/js/ewbc.min.js?20240219"></script>
+	<!--やさしいブラウザ用（終了）-->
+</head>
+<body data-area="1">
+	<header>
+		<!-- call_common_header.html に記載 -->
+	</header>
+
+	<nav class="common-breadcrumb">
+		<ol class="common-breadcrumb-list">
+			<li><a href="https://www.jrhokkaido.co.jp/">JR北海道トップ</a></li>
+			<li><a href="./index.html">列車運行情報</a></li>
+			<li class="active">札幌近郊</li>
+		</ol>
+	</nav>
+
+	<div id="commonMainDiv">
+		<noscript>
+			<div>
+				<div>
+					このページではJavaScriptを使用しています。<br>
+					JavaScriptを有効にしてご利用ください。<br>
+				</div>
+			</div>
+		</noscript>
+		<div id="commonTestOshiraseContents" class="common-test" data-url="./CMUNKOU/inc_common_message.html"></div>
+		<h1 id="title" class="common-maintitle"><span class="sub">列車運行情報</span><span class="main">札幌近郊</span></h1>
+		<div id="unkouGuidePc" class="unkouGuide"><a href="https://www.jrhokkaido.co.jp/pdf/unkou-guide_pc.pdf" target="_blank">列車運行情報の使い方</a></div>
+		<div id="unkouGuideSp" class="unkouGuide"><a href="https://www.jrhokkaido.co.jp/pdf/unkou-guide_sp.pdf" target="_blank">列車運行情報の使い方</a></div>
+		<div id="message" hidden></div>
+
+		<section id="commonOshirase" hidden>
+			<h2 class="common-subtitle toggle">お知らせ　札幌近郊</h2>
+			<div id="commonOshiraseContents" class="common-contents-frame" data-url="../CM/info/inc_spo.html"></div>
+		</section>
+
+		<div class="common-padd-bottom20"></div>
+		<p id="commonTimestamp" hidden></p>
+
+		<!-- 本日／明日タブ ここから -->
+		<div class="two-choice-tabs today-next-tabs">
+			<!-- 本日タブ ここから -->
+			<input id="tabToday" name="tabTodayNext" type="radio" value="0" />
+			<label for="tabToday">
+				<span class="icon-area empty"></span>
+				<span class="text-area date-text"></span>
+				<span class="icon-area unkou-icon"></span>
+			</label>
+			<!-- 本日タブ ここまで -->
+			<!-- 明日タブ ここから -->
+			<input id="tabNext" name="tabTodayNext" type="radio" value="1" />
+			<label for="tabNext">
+				<span class="icon-area empty"></span>
+				<span class="text-area date-text"></span>
+				<span class="icon-area unkou-icon"></span>
+			</label>
+			<!-- 明日タブ ここまで -->
+		</div>
+		<!-- 本日／明日タブ ここまで -->
+		<!-- 影響エリアマップセクション ここから -->
+		<section>
+			<!-- 本日の影響エリアマップ ここから -->
+			<div class="common-eikyo-map" data-day="0">
+				<div class="common-eikyo-map-contents">
+					<!-- 影響エリアマップ本体 ここから -->
+					<object data="map/area_01.svg?20240219" type="image/svg+xml" title="列車運行情報" onload="drawEikyoMap(this, 0);"></object>
+					<!-- 影響エリアマップ本体 ここまで -->
+					<!-- 影響エリアマップの凡例 ここから -->
+					<div class="common-eikyo-map-remarks">
+						<dl>
+							<dt data-status="3"><svg height="12" width="36"><path d="m0 7h32" stroke="#f44" stroke-width="9" /></svg></dt>
+							<dd data-status="3">災害等による運転見合わせ区間を含む範囲</dd>
+							<dt data-status="2"><svg height="12" width="36"><path d="m0 7h32" stroke="#fa0" stroke-width="9" /></svg></dt>
+							<dd data-status="2">運休・３０分以上の遅延が発生</dd>
+							<dt data-status="1"><svg height="12" width="36"><path d="m0 7h32" stroke="#4c4" stroke-width="4" /></svg></dt>
+							<dd data-status="1">運休・遅延に関する情報なし</dd>
+							<dt data-status="9"><svg height="12" width="36"><path d="m0 7h32" stroke="#ccc" stroke-width="4" /></svg></dt>
+							<dd data-status="9">バス代行</dd>
+						</dl>
+					</div>
+					<div class="common-eikyo-map-note">
+					※対象区間内の一部区間のみ、影響範囲の場合があります
+					</div>
+					<!-- 影響エリアマップの凡例 ここまで -->
+				</div>
+			</div>
+			<!-- 本日の影響エリアマップ ここまで -->
+			<!-- 明日の影響エリアマップ ここから -->
+			<div class="common-eikyo-map" data-day="1">
+				<div class="common-eikyo-map-contents">
+					<!-- 影響エリアマップ本体 ここから -->
+					<object data="map/area_01.svg?20240219" type="image/svg+xml" title="列車運行情報" onload="drawEikyoMap(this, 1);"></object>
+					<!-- 影響エリアマップ本体 ここまで -->
+					<!-- 影響エリアマップ凡例 ここから -->
+					<div class="common-eikyo-map-remarks">
+						<dl>
+							<dt data-status="3"><svg height="12" width="36"><path d="m0 7h32" stroke="#f44" stroke-width="9" /></svg></dt>
+							<dd data-status="3">災害等による運転見合わせ区間を含む範囲</dd>
+							<dt data-status="2"><svg height="12" width="36"><path d="m0 7h32" stroke="#fa0" stroke-width="9" /></svg></dt>
+							<dd data-status="2">運休・３０分以上の遅延が発生</dd>
+							<dt data-status="1"><svg height="12" width="36"><path d="m0 7h32" stroke="#4c4" stroke-width="4" /></svg></dt>
+							<dd data-status="1">運休・遅延に関する情報なし</dd>
+							<dt data-status="9"><svg height="12" width="36"><path d="m0 7h32" stroke="#ccc" stroke-width="4" /></svg></dt>
+							<dd data-status="9">バス代行</dd>
+						</dl>
+					</div>
+					<div class="common-eikyo-map-note">
+					※対象区間内の一部区間のみ、影響範囲の場合があります
+					</div>
+					<!-- 影響エリアマップ凡例 ここまで -->
+				</div>
+			</div>
+			<!-- 明日の影響エリアマップ ここまで -->
+		</section>
+		<!-- 影響エリアマップセクション ここまで -->
+
+		<div class="gaikyo-contents">
+			<h2 class="common-subtitle">概況　札幌近郊</h2>
+			<div id="panelToday02Gaikyo" data-day="0">
+				<div id="today02Gaikyo" class="common-contents-frame">
+					<div id="todayGaikyo" class="gaikyo-frame"></div>
+				</div>
+			</div>
+			<div id="panelNext02Gaikyo" data-day="1">
+				<div id="next02Gaikyo" class="common-contents-frame">
+					<div id="nextGaikyo" class="gaikyo-frame"></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- 線区別運行状況セクション ここから -->
+		<section id="commonSenkuOperation">
+			<h2 class="common-subtitle">線区別運行情報　札幌近郊</h2>
+
+			<!-- 本日の線区別運行状況 ここから -->
+			<div id="panelToday04SenkuList" data-day="0"></div>
+			<!-- 本日の線区別運行状況 ここまで -->
+			<!-- 明日の線区別運行状況 ここから -->
+			<div id="panelNext04SenkuList" data-day="1"></div>
+			<!-- 明日の線区別運行状況 ここまで -->
+
+		</section>
+		<!-- 線区別運行状況セクション ここまで -->
+		<!-- 運行情報メニューセクション ここから -->
+		<section id="commonUnkouInfoMenu" data-url="./call_common_unkou_info_menu.html"></section>
+		<!-- 運行情報メニューセクション ここまで -->
+		<!-- 本日／明日タブ ここから -->
+		<div class="two-choice-tabs today-next-tabs">
+			<!-- 本日タブ ここから -->
+			<input id="tabToday2" name="tabTodayNext2" type="radio" value="0" />
+			<label for="tabToday2">
+				<span class="icon-area empty"></span>
+				<span class="text-area date-text"></span>
+				<span class="icon-area unkou-icon"></span>
+			</label>
+			<!-- 本日タブ ここまで -->
+			<!-- 明日タブ ここから -->
+			<input id="tabNext2" name="tabTodayNext2" type="radio" value="1" />
+			<label for="tabNext2">
+				<span class="icon-area empty"></span>
+				<span class="text-area date-text"></span>
+				<span class="icon-area unkou-icon"></span>
+			</label>
+			<!-- 明日タブ ここまで -->
+		</div>
+		<!-- 本日／明日タブ ここまで -->
+		<!-- エリア別列車運行情報セクション ここから -->
+		<section id="AreaOperation">
+			<div class="area-operation hide">
+				<h2 class="common-subtitle">その他のエリアの運行情報</h2>
+				<ul data-day="0">
+					<li data-area="spo">
+						<a class="area-operation-list-item airport" href="./area_spo.html">
+							<span class="area-operation-item-name">札幌近郊</span>
+							<span class="area-operation-item-airport"><img src="./images/home/airport_icon.svg" alt="エアポート"></img>エアポート含む</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="doo">
+						<a class="area-operation-list-item airport" href="./area_doo.html">
+							<span class="area-operation-item-name">道央エリア</span>
+							<span class="area-operation-item-airport"><img src="./images/home/airport_icon.svg" alt="エアポート"></img>エアポート含む</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="donan">
+						<a class="area-operation-list-item" href="./area_donan.html">
+							<span class="area-operation-item-name">道南エリア</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="dohoku">
+						<a class="area-operation-list-item" href="./area_dohoku.html">
+							<span class="area-operation-item-name">道北エリア</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="doto">
+						<a class="area-operation-list-item" href="./area_doto.html">
+							<span class="area-operation-item-name">道東エリア</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="shin">
+						<a class="area-operation-list-item" href="./senku.html?id=24">
+							<span class="area-operation-item-name">北海道新幹線</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+				</ul>
+				<ul data-day="1">
+					<li data-area="spo">
+						<a class="area-operation-list-item airport" href="./area_spo.html?day=next">
+							<span class="area-operation-item-name">札幌近郊</span>
+							<span class="area-operation-item-airport"><img src="./images/home/airport_icon.svg" alt="エアポート"></img>エアポート含む</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="doo">
+						<a class="area-operation-list-item airport" href="./area_doo.html?day=next">
+							<span class="area-operation-item-name">道央エリア</span>
+							<span class="area-operation-item-airport"><img src="./images/home/airport_icon.svg" alt="エアポート"></img>エアポート含む</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="donan">
+						<a class="area-operation-list-item" href="./area_donan.html?day=next">
+							<span class="area-operation-item-name">道南エリア</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="dohoku">
+						<a class="area-operation-list-item" href="./area_dohoku.html?day=next">
+							<span class="area-operation-item-name">道北エリア</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="doto">
+						<a class="area-operation-list-item" href="./area_doto.html?day=next">
+							<span class="area-operation-item-name">道東エリア</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+					<li data-area="shin">
+						<a class="area-operation-list-item" href="./senku.html?id=24&day=next">
+							<span class="area-operation-item-name">北海道新幹線</span>
+							<span class="area-operation-item-unkou"></span>
+						</a>
+					</li>
+				</ul>
+				<div class="common-area-operation-remarks">
+					<dl>
+						<dt><img src="./images/home/01.svg" alt="運休・遅延に関する情報なし"></dt>
+						<dd>運休・遅延に関する情報なし</dd>
+						<dt><img src="./images/home/02.svg" alt="運休・３０分以上の遅延・運転見合わせが発生"></dt>
+						<dd>運休・３０分以上の遅延・運転見合わせが発生</dd>
+					</dl>
+				</div>
+			</div>
+		</section>
+		<!-- エリア別列車運行情報セクション ここまで -->
+
+		<section id="commonAttention">
+			<h2 class="common-subtitle toggle">ご利用上の注意</h2>
+			<div id="commonAttentionBody" class="common-contents-frame" data-url="./call_goriyo.html"></div>
+		</section>
+
+		<a href="javascript:void(0);" id="pt_enable" class="yasashi-btn"><img id="yasashi" src="./common/img/img_ewbc_nav_bn1.gif" alt="やさしいブラウザ・クラウド版はこちらからご利用下さい"></a>
+
+		<p id="commonPageTop"><span class="common-arrow common-up"></span></p>
+	</div>
+<script type="text/javascript" src="/_Incapsula_Resource?SWJIYLWA=719d34d31c8e3a6e6fffd425f7e032f3&ns=10&cb=837159271" async></script></body>
+</html>

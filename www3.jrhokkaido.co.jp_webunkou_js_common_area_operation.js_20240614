@@ -1,0 +1,83 @@
+/**
+ * エリア別列車運行情報セクションの表示制御に関する共通処理を記述したファイルです。
+ *
+ * 以下のページで使用します。
+ *  1. トップページ
+ *  2. エリアページ
+ *  3. 線区ページ
+ *  4. マイページ
+ */
+
+const OPERATION_STATUS_0_REMARKS = {
+	ja: "運休・遅延に関する情報なし",
+	en: "No information for cancellation and delay",
+	tc: "無停駛、延遲訊息",
+	sc: "无停驶、延迟信息",
+	kr: "운행 중지・지연에 관한 정보 없음",
+};
+const OPERATION_STATUS_1_REMARKS = {
+	ja: "運休・３０分以上の遅延・運転見合わせが発生",
+	en: "Cancelled, delayed for 30 minutes or more, or stopped",
+	tc: "停駛、延遲30分鐘以上、暫停行駛",
+	sc: "停驶、延迟30分钟以上、暂停行驶",
+	kr: "운행 중지 및 30분 이상 지연, 운행 중단이 발생",
+};
+const OPERATION_STATUS_2_REMARKS = {
+	ja: "サービス時間外",
+	en: "The service is currently closed.",
+	tc: "服務時間外。",
+	sc: "服务时间外。",
+	kr: "서비스 시간대가 아닙니다.",
+};
+
+/**
+ * エリア別列車運行情報セクションの各エリアに、列車運行情報アイコンを表示する。
+ * @param areaStatusArray 各エリアの列車運行情報を保持したオブジェクト。連想配列にて列車運行情報のコード値を保持している。
+ *						  データ例: { "spo": 1, "doo": 0, "donan": 0, "dohoku": 1, "doto": 0, "shin": 1 }
+ * @param $areaItemList 各エリアの項目要素リスト。その配下にある span.area-operation-item-unkou 要素に対して列車運行情報アイコンを挿入する。
+ */
+function setAreaOperationIcon(areaStatusArray, $areaItemList) {
+	$areaItemList.find("li").each(function() {
+		$(this).find(".area-operation-item-unkou").html(getIconImgElement(areaStatusArray[$(this).attr("data-area")]));
+	});
+}
+
+/**
+ * 列車運行情報のコード値に対応した列車運行情報アイコン要素を取得する。
+ * @param status 列車運行情報のコード値。
+ * @return 列車運行情報アイコン要素。<img>タグ要素を返却する。
+ */
+function getIconImgElement(status) {
+	switch (status) {
+		case 0:
+			// 運休・遅延に関する情報なし
+			return $("<img/>", {
+				src: "./images/home/01.svg",
+				alt: OPERATION_STATUS_0_REMARKS[document.documentElement.dataset.lang]
+			});
+		case 1:
+			// 運休・３０分以上の遅延・運転見合わせが発生
+			return $("<img/>", {
+				src: "./images/home/02.svg",
+				alt: OPERATION_STATUS_1_REMARKS[document.documentElement.dataset.lang]
+			});
+		default:
+			// サービス時間外
+			return $("<img/>", {
+				src: "./images/home/03.svg",
+				alt: OPERATION_STATUS_2_REMARKS[document.documentElement.dataset.lang]
+			});
+	}
+}
+
+/*
+ * 各エリアの列車運行情報に「－（ハイフン）」マークのアイコンを設定する。（当日分）
+ */
+function set_fail_area_icon_today() {
+	$("#areaStatusSpo").attr("src", "./images/home/03.svg");
+	$("#areaStatusDoo").attr("src", "./images/home/03.svg");
+	$("#areaStatusDonan").attr("src", "./images/home/03.svg");
+	$("#areaStatusDohoku").attr("src", "./images/home/03.svg");
+	$("#areaStatusDoto").attr("src", "./images/home/03.svg");
+	$("#areaStatusShin").attr("src", "./images/home/03.svg");
+}

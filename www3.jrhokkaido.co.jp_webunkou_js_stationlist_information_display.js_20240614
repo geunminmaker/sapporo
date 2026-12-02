@@ -1,0 +1,453 @@
+$(function ($) {
+	// 駅マスタJSONファイル、及び、所属線区マスタJSONファイルを読み込んで、各駅の表示を行う。
+	create_stationlist();
+});
+
+/*
+ * 駅マスタJSONファイル、及び、所属線区マスタJSONファイルを読み込んで、各駅の表示を行う。
+ */
+function create_stationlist() {
+	$.when(
+		$.getJSON("./json/master/eki_master.json"),
+		$.getJSON("./json/master/eki_jogai_master.json"),
+		$.getJSON("./json/master/kukan_master.json")
+	)
+	.done(function(ekiMstData, jogaiData, kukanData) {
+		// 駅除外マスタに存在する駅を除外する。
+		let ekiData = ekiMstData[0].filter((ekiMstRow) =>
+			jogaiData[0].filter((jogaiRow) => jogaiRow.key === ekiMstRow.key && jogaiRow.jogai == "1").length == 0);
+
+		// 検索対象外の駅を除外する。
+		ekiData = ekiData.filter((v) => v.srcF == 1);
+
+		let lang = document.documentElement.dataset.lang;
+
+		if (lang == "ja") {
+			// 各行の駅のリストを作成する。
+			//「あ」行
+			create_a(ekiData);
+			//「か」行
+			create_ka(ekiData);
+			//「さ」行
+			create_sa(ekiData);
+			//「た」行
+			create_ta(ekiData);
+			//「な」行
+			create_na(ekiData);
+			//「は」行
+			create_ha(ekiData);
+			//「ま」行
+			create_ma(ekiData);
+			//「や」行
+			create_ya(ekiData);
+			//「ら」行
+			create_ra(ekiData);
+			//「わ」行
+			create_wa(ekiData);
+		}
+
+		// 各区間の見出し作成処理
+		create_senku_header(kukanData[0]);
+
+		// 各エリアの駅のリストを作成する。
+		create_spo(ekiData, kukanData[0]);
+		create_doo(ekiData, kukanData[0]);
+		create_donan(ekiData, kukanData[0]);
+		create_dohoku(ekiData, kukanData[0]);
+		create_doto(ekiData, kukanData[0]);
+		create_shin(ekiData, kukanData[0]);
+
+		// 各区画のリストに表示されている内容を画面の横幅に応じて制御する。
+		set_senk_header();
+	})
+	.fail(function() {
+		var errormessage = get_error_message();
+		$('#message').html(errormessage);
+		$('#message').show();
+	});
+}
+
+/*
+ * 「あ」行の駅のリストを作成する。
+ */
+function create_a(_ekiData) {
+	//「あ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'あ'), $("#panelDetailA"));
+
+	//「い」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'い'), $("#panelDetailI"));
+
+	//「う」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'う'), $("#panelDetailU"));
+
+	//「え」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'え'), $("#panelDetailE"));
+
+	//「お」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'お'), $("#panelDetailO"));
+}
+
+/*
+ * 「か」行の駅のリストを作成する。
+ */
+function create_ka(_ekiData) {
+	//「か」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'か' || v.hira.slice(0, 1) == 'が'), $("#panelDetailKa"));
+
+	//「き」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'き' || v.hira.slice(0, 1) == 'ぎ'), $("#panelDetailKi"));
+
+	//「く」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'く' || v.hira.slice(0, 1) == 'ぐ'), $("#panelDetailKu"));
+
+	//「け」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'け' || v.hira.slice(0, 1) == 'げ'), $("#panelDetailKe"));
+
+	//「こ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'こ' || v.hira.slice(0, 1) == 'ご'), $("#panelDetailKo"));
+}
+
+/*
+ * 「さ」行の駅のリストを作成する。
+ */
+function create_sa(_ekiData) {
+	//「さ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'さ' || v.hira.slice(0, 1) == 'ざ'), $("#panelDetailSa"));
+
+	//「し」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'し' || v.hira.slice(0, 1) == 'じ'), $("#panelDetailSi"));
+
+	//「す」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'す' || v.hira.slice(0, 1) == 'ず'), $("#panelDetailSu"));
+
+	//「せ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'せ' || v.hira.slice(0, 1) == 'ぜ'), $("#panelDetailSe"));
+
+	//「そ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'そ' || v.hira.slice(0, 1) == 'ぞ'), $("#panelDetailSo"));
+}
+
+/*
+ * 「た」行の駅のリストを作成する。
+ */
+function create_ta(_ekiData) {
+	//「た」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'た' || v.hira.slice(0, 1) == 'だ'), $("#panelDetailTa"));
+
+	//「ち」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ち' || v.hira.slice(0, 1) == 'ぢ'), $("#panelDetailTi"));
+
+	//「つ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'つ' || v.hira.slice(0, 1) == 'づ'), $("#panelDetailTu"));
+
+	//「て」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'て' || v.hira.slice(0, 1) == 'で'), $("#panelDetailTe"));
+
+	//「と」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'と' || v.hira.slice(0, 1) == 'ど'), $("#panelDetailTo"));
+}
+
+/*
+ * 「な」行の駅のリストを作成する。
+ */
+function create_na(_ekiData) {
+	//「な」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'な'), $("#panelDetailNa"));
+
+	//「に」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'に'), $("#panelDetailNi"));
+
+	//「ぬ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ぬ'), $("#panelDetailNu"));
+
+	//「ね」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ね'), $("#panelDetailNe"));
+
+	//「の」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'の'), $("#panelDetailNo"));
+}
+
+/*
+ * 「は」行の駅のリストを作成する。
+ */
+function create_ha(_ekiData) {
+	//「は」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'は' || v.hira.slice(0, 1) == 'ば' || v.hira.slice(0, 1) == 'ぱ'), $("#panelDetailHa"));
+
+	//「ひ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ひ' || v.hira.slice(0, 1) == 'び' || v.hira.slice(0, 1) == 'ぴ'), $("#panelDetailHi"));
+
+	//「ふ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ふ' || v.hira.slice(0, 1) == 'ぶ' || v.hira.slice(0, 1) == 'ぷ'), $("#panelDetailHu"));
+
+	//「へ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'へ' || v.hira.slice(0, 1) == 'べ' || v.hira.slice(0, 1) == 'ぺ'), $("#panelDetailHe"));
+
+	//「ほ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ほ' || v.hira.slice(0, 1) == 'ぼ' || v.hira.slice(0, 1) == 'ぽ'), $("#panelDetailHo"));
+}
+
+/*
+ * 「ま」行の駅のリストを作成する。
+ */
+function create_ma(_ekiData) {
+	//「ま」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ま'), $("#panelDetailMa"));
+
+	//「み」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'み'), $("#panelDetailMi"));
+
+	//「む」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'む'), $("#panelDetailMu"));
+
+	//「め」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'め'), $("#panelDetailMe"));
+
+	//「も」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'も'), $("#panelDetailMo"));
+}
+
+/*
+ * 「や」行の駅のリストを作成する。
+ */
+function create_ya(_ekiData) {
+	//「や」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'や'), $("#panelDetailYa"));
+
+	//「ゆ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ゆ'), $("#panelDetailYu"));
+
+	//「よ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'よ'), $("#panelDetailYo"));
+}
+
+/*
+ * 「ら」行の駅のリストを作成する。
+ */
+function create_ra(_ekiData) {
+	//「ら」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ら'), $("#panelDetailRa"));
+
+	//「り」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'り'), $("#panelDetailRi"));
+
+	//「る」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'る'), $("#panelDetailRu"));
+
+	//「れ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'れ'), $("#panelDetailRe"));
+
+	//「ろ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'ろ'), $("#panelDetailRo"));
+}
+
+/*
+ * 「わ」行の駅のリストを作成する。
+ */
+function create_wa(_ekiData) {
+	//「わ」
+	create_html_dan(_ekiData.filter((v) => v.hira.slice(0, 1) == 'わ'), $("#panelDetailWa"));
+}
+
+/*
+ * 各頭文字から始まる駅を抽出し、抽出結果からリストを作成する。
+ */
+function create_html_dan(_eki, _panel) {
+	if(_eki.length > 0) {
+		_eki.sort((x, y) => x.hira.localeCompare(y.hira, 'ja')).forEach(row => {
+			_panel.append(create_html_eki_list(row));
+		});
+	}
+	else {
+		_panel.html("該当する駅はありません");
+		_panel.addClass("msg-sm");
+	}
+}
+
+/*
+ * 各駅のリンク、及び、ボタンを作成する。
+ */
+function create_html_eki_list(_eki) {
+	let lang = document.documentElement.dataset.lang;
+	var html = "<a class='Link' value='" + _eki.key + "'>";
+	html += "<div class='stalist-ekipanel'>";
+	html += get_eki_icon(_eki.kigo, _eki.no, false, false);
+	html += "<div class='stalist-ekilabel'>";
+	if (lang == "ja") html += "<div class='stalist-ekilabel-sub'>" + _eki.hira + "</div>";
+	html += "<div class='stalist-ekilabel-main'>" + get_eki_name(_eki) + "</div>";
+	html += "</div>";
+	html += "<div class='stalist-ekibutton-padd'>";
+	html += "<div class='stalist-ekibutton'>";
+
+	if (lang == "ja") html += "<span class='stalist-ekibutton-name'>各駅運行情報</span>";
+	if (lang == "en") html += "Train Operation information for each station";
+	if (lang == "tc") html += "<span class='stalist-ekibutton-name'>各站運行狀態</span>";
+	if (lang == "sc") html += "<span class='stalist-ekibutton-name'>各站运行信息</span>";
+	if (lang == "kr") html += "<span class='stalist-ekibutton-name-kr'>각 역 운행 정보</span>";
+
+	html += "</div>";
+	html += "</div>";
+	html += "</div>";
+	html += "</a>";
+	return html;
+}
+
+/*
+ * 各区間の見出し作成処理
+ */
+function create_senku_header(_kukanData) {
+	create_senku_header_area(_kukanData, "1", "Spo");
+	create_senku_header_area(_kukanData, "2", "Doo");
+	create_senku_header_area(_kukanData, "3", "Donan");
+	create_senku_header_area(_kukanData, "4", "Dohoku");
+	create_senku_header_area(_kukanData, "5", "Doto");
+	create_senku_header_area(_kukanData, "6", "Shin");
+	create_senku_header_area(_kukanData, "7", "Tokkyu");
+}
+
+/*
+ * 各区間の見出しを作成する。
+ */
+function create_senku_header_area(_kukanData, _area, _areaText) {
+	let lang = document.documentElement.dataset.lang;
+	let html = "";
+	let kukanAreaList = _kukanData.filter((v) => v.area == _area);
+	for (i = 0; i < kukanAreaList.length; i++) {
+		let row = kukanAreaList[i];
+		html += "<div class='senku-contents'>";
+		html += "<div class='senku-header'>";
+		html += get_eki_icon(row.kigo, null, true, false);
+		html += "<span id='senkuHeader" + _areaText + row.kukan + "' class='senku-header-label'>";
+
+		if (lang == "ja") html += row.name.ja;
+		if (lang == "en") html += row.name.en;
+		if (lang == "tc") html += row.name.tc;
+		if (lang == "sc") html += row.name.sc;
+		if (lang == "kr") html += row.name.kr;
+
+		html += "</span>";
+		html += "</div>";
+		html += "<div class='contents'>";
+		html += "<div id='panel" + _areaText + row.kukan + "' class='panel-eki-list'></div>";
+		if (i == kukanAreaList.length - 1) {
+			// 最終行の場合
+			html += "<div class='common-padd-bottom10'></div>";
+			html += "</div>";
+			html += "</div>";
+		} else {
+			html += "</div>";
+			html += "</div>";
+			html += "<div class='senku-header-border'></div>";
+		}
+	}
+
+	$("#panel" + _areaText + "Area").append(html);
+}
+
+/*
+ * 駅の区間キーに該当する駅の情報のリストを作成する。
+ */
+function create_eki_list(_ekiData, _kukan, _kukanData, _panel) {
+	let kukanEkiNrbJun = _kukanData.find((v) => v.kukan == _kukan);
+	if(typeof kukanEkiNrbJun !== "undefined") {
+		kukanEkiNrbJun.ekiHyojiJun.forEach(row => {
+			let eki = _ekiData.find((v) => v.key == row);
+			if(typeof eki !== "undefined") {
+				_panel.append(create_html_eki_list(eki));
+			}
+		});
+	}
+}
+
+/*
+ * 札幌近郊の駅のリストを作成する。
+ */
+function create_spo(_ekiData, _kukanData) {
+	// 函館線 (札幌～小樽間)
+	create_eki_list(_ekiData, "01",  _kukanData, $("#panelSpo01"));
+
+	// 千歳線・室蘭線(札幌～新千歳空港・苫小牧間)
+	create_eki_list(_ekiData, "02", _kukanData, $("#panelSpo02"));
+
+	// 函館線 (札幌～岩見沢間)
+	create_eki_list(_ekiData, "03", _kukanData, $("#panelSpo03"));
+
+	// 学園都市線(札幌～北海道医療大学間)
+	create_eki_list(_ekiData, "04", _kukanData, $("#panelSpo04"));
+}
+
+/*
+ * 道央エリアの駅のリストを作成する。
+ */
+function create_doo(_ekiData, _kukanData) {
+	// 函館線 (札幌～長万部)
+	create_eki_list(_ekiData, "05", _kukanData, $("#panelDoo05"));
+
+	// 函館線 (札幌～旭川)
+	create_eki_list(_ekiData, "06", _kukanData, $("#panelDoo06"));
+
+	// 千歳線・室蘭線 (札幌～長万部)
+	create_eki_list(_ekiData, "07", _kukanData, $("#panelDoo07"));
+
+	// 学園都市線(札幌～北海道医療大学間)
+	create_eki_list(_ekiData, "08", _kukanData, $("#panelDoo08"));
+
+	// 室蘭線 (苫小牧～岩見沢)
+	create_eki_list(_ekiData, "09", _kukanData, $("#panelDoo09"));
+
+	// 室蘭線 (東室蘭～室蘭)
+	create_eki_list(_ekiData, "10", _kukanData, $("#panelDoo10"));
+
+	// 日高線 (苫小牧～鵡川)
+	create_eki_list(_ekiData, "11", _kukanData, $("#panelDoo11"));
+}
+
+/*
+ * 道南エリアの駅のリストを作成する。
+ */
+function create_donan(_ekiData, _kukanData) {
+	// 函館線 (長万部～函館間)
+	create_eki_list(_ekiData, "12", _kukanData, $("#panelDonan12"));
+}
+
+/*
+ * 道北エリアの駅のリストを作成する。
+ */
+function create_dohoku(_ekiData, _kukanData) {
+	// 宗谷線 (旭川～稚内間)
+	create_eki_list(_ekiData, "13", _kukanData, $("#panelDohoku13"));
+
+	// 石北線 (旭川～網走間)
+	create_eki_list(_ekiData, "14", _kukanData, $("#panelDohoku14"));
+
+	// 富良野線 (旭川～富良野間)
+	create_eki_list(_ekiData, "15", _kukanData, $("#panelDohoku15"));
+
+	// 留萌線 (深川～留萌間)
+	create_eki_list(_ekiData, "16", _kukanData, $("#panelDohoku16"));
+}
+
+/*
+ * 道東エリアの駅のリストを作成する。
+ */
+function create_doto(_ekiData, _kukanData) {
+	// 石勝線・根室線 (南千歳～釧路間)
+	create_eki_list(_ekiData, "17", _kukanData, $("#panelDoto17"));
+
+	// 根室線 (滝川～新得間)
+	create_eki_list(_ekiData, "18", _kukanData, $("#panelDoto18"));
+
+	// 根室線（花咲線） (釧路～根室間)
+	create_eki_list(_ekiData, "19", _kukanData, $("#panelDoto19"));
+
+	// 釧網線 (釧路～網走間)
+	create_eki_list(_ekiData, "20", _kukanData, $("#panelDoto20"));
+}
+
+/*
+ * 北海道新幹線の駅のリストを作成する。
+ */
+function create_shin(_ekiData, _kukanData) {
+	// 北海道新幹線 (新函館北斗～奥津軽いまべつ間)
+	create_eki_list(_ekiData, "21", _kukanData, $("#panelShin21"));
+}

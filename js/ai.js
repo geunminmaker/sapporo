@@ -71,9 +71,9 @@ function itemLine(it, full) {
 }
 function tripDoc() {
   const L = [];
-  L.push('# 여행 개요', '- 여행자: 이근민(남, 20대 중반)·남호원(여, 20대 초반) 커플 2명. 부산 출발. 차 렌트 안 함. 스키는 안 타고 썰매만.',
+  L.push('# 여행 개요', '- 여행자: 근민(남, 20대 중반)·호원(여, 20대 초반) 커플 2명. 부산 출발. 차 렌트 안 함. 스키는 안 타고 썰매만.',
     '- 기간: 2027-01-23(토) ~ 01-27(수) 4박 5일, 홋카이도 삿포로 중심. 일본과 한국은 시차 없음.',
-    '- 숙소: ' + (window.STAY ? STAY.name + ' (' + STAY.en + ', ' + STAY.ja + ') 예약 완료. ' + STAY.addr.ko + ' / ' + STAY.addr.ja + '. ' + STAY.checkin.date + ' 체크인(' + STAY.checkin.time + '부터) ~ ' + STAY.checkout.date + ' 체크아웃(' + STAY.checkout.time + '까지) ' + STAY.nights + '박. 방: ' + STAY.room + '. 요금 ¥' + STAY.price.jpy + '(약 ' + STAY.price.krw + '원, ' + STAY.price.fxDate + ' 환율), ' + STAY.pay + ', 무료 취소 ' + STAY.freeCancel + '까지. 5성. 장점: ' + STAY.pros.map(p => p[1] + '(' + p[2] + ')').join(' / ') + '. 주의: ' + STAY.cautions.join(' / ') + '. 가는 법: ' + STAY.access.map(a => a.t + ': ' + a.d).join(' / ') : hotel() ? hotel().title + ' (' + hotel().sub + ')' : '아직 예약 전'));
+    '- 숙소 3곳 (모두 예약 완료): ' + (window.STAYS ? STAYS.map(s => s.name + ' (' + s.en + ', ' + s.ja + ', ' + s.addr.ko + ') ' + s.checkin.date + ' 체크인 ' + s.checkin.time + '~ ' + s.checkout.date + ' 체크아웃 ' + s.checkout.time + ', ' + s.nights + '박, 방 ' + s.room + ', 식사 ' + s.meals + ', ' + (s.price.paid ? '결제 완료 ' + s.price.krw + '원' : '현장 결제 ¥' + s.price.jpy) + ', 무료 취소 ' + s.cancel.date + ' ' + s.cancel.time + '까지. 주의: ' + s.cautions.join(' ')).join(' / ') : '없음'));
   L.push('', '# 항공편 (발권·좌석 지정 완료)');
   PREPAID.flights.forEach(f => L.push('- ' + f.dir + ' ' + f.date + ' ' + f.air + ' ' + f.no + ' ' + f.from + ' ' + f.dep + ' → ' + f.to + ' ' + f.arr + ' · 좌석 ' + f.seats + ' · ' + f.checkin + ' · ' + f.airport));
   L.push('- 수하물: ' + PREPAID.baggage);
@@ -217,7 +217,7 @@ function quickPrompts() {
   const ph = tripPhase(), nn = nowNext();
   if (ph === 'during') return ['지금 뭐 하면 좋을까요?', (nn && nn.next ? '다음 일정(' + nn.next.title + ')까지 어떻게 가요?' : '오늘 남은 일정 알려줘'), '지금 JR·지하철 운행에 문제 없는지 확인해줘', '근처에서 지금 영업 중인 맛집 추천해줘', '오늘 일정에 날씨 영향 있을까요?', '두 사람 지금 어디에 있어요?'];
   if (ph === 'after') return ['이번 여행 일정을 일기처럼 정리해줘', '쓴 돈을 분류별로 정리해줘'];
-  return ['두 사람 지금 어디에 있어요?', '이 여행을 한눈에 요약해줘', '출발 전에 지금 꼭 해야 할 일은?', '우리 숙소(오도리 니시 8초메) 근처에서 밤늦게 여는 맛집 알려줘', '3일차 아사히카와·비에이, 대중교통과 버스투어 중 뭐가 나을까요?', '1월 말 삿포로 옷차림과 준비물 알려줘', '총 경비가 얼마나 들까요?'];
+  return ['두 사람 지금 어디에 있어요?', '이 여행을 한눈에 요약해줘', '출발 전에 지금 꼭 해야 할 일은?', '오늘 숙소 근처에서 밤늦게 여는 맛집 알려줘', '3일차 아사히카와·비에이, 대중교통과 버스투어 중 뭐가 나을까요?', '1월 말 삿포로 옷차림과 준비물 알려줘', '총 경비가 얼마나 들까요?'];
 }
 function renderChat(scroll) {
   const el = $('#v-ai'), ok = !!aiKey();

@@ -75,7 +75,7 @@ function actionRow(it, extra) {
 /* 공식 확인 상태 + 출처 */
 function verifyHtml(v, what) {
   if (!v) return '<p class="chk no">⚠ ' + what + ': 아직 확인 못 했어요 · 출발 전에 공식 사이트나 현지에서 확인하세요</p>';
-  const src = (v.src || []).map(([n, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join(' · ');
+  const src = (v.src || []).map(([n, u]) => u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>' : esc(n)).join(' · ');
   return '<p class="chk ' + (v.ok ? 'ok' : 'no') + '">' + (v.ok ? '✔ ' + what + ': 확인됨 (' + md(v.d) + ')' : '⚠ ' + what + ': 일부만 확인 (' + md(v.d) + ')') + (v.note ? '<br>' + esc(v.note) + '' : '') + (src ? '<br><small>출처: ' + src + '</small>' : '') + '</p>';
 }
 function rideHtml(it, day) {
@@ -117,7 +117,7 @@ function openItem(id) {
   if (it.note) h += '<p class="desc">' + esc(it.note) + '</p>';
   const flt = it.type === 'flight' && /([A-Z]{2})(\d{3,4})/.exec(it.sub + ' ' + it.title);
   h += actionRow(it, flt ? '<a class="act" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + flt[0] + '+운항"><i>🛫</i>실시간<br>운항</a>' : '');
-  if (it.type === 'hotel' && window.STAY && !it.mine) h += '<div class="row wide"><button class="btn pri" data-go="more" data-arg="stay">🏨 우리 숙소 정보 보기</button></div>';
+  if (it.type === 'hotel' && window.STAYS && !it.mine) h += '<div class="row wide"><button class="btn pri" data-go="more" data-arg="stay"' + (it.stay ? ' data-stay="' + it.stay + '"' : '') + '>🏨 우리 숙소 정보 보기</button></div>';
   h += rideHtml(it, day);
   if (raw && raw.options && raw.options.length > 1) h += '<section class="box"><h3>가게 후보 · 눌러서 바꾸기</h3><div class="opts">' + raw.options.map((o, i) => { const s = o.hours ? openState(o.hours, toMin(it.time), day.date) : null, c = (window.COST || {})[raw.id + '#' + i]; return '<button data-opt="' + i + '" class="' + (i === (it.optIdx || 0) ? 'on' : '') + '"><b>' + esc(o.name) + '</b>' + (o.note && i !== (it.optIdx || 0) ? '<span class="nt">' + esc(o.note) + '</span>' : '') + '<span class="chips">' + (s ? chip(esc(s.txt), s.open ? 'ok' : 'no') : '') + (c ? chip('1인 ' + yen(c)) : '') + '</span></button>'; }).join('') + '</div></section>';
   if (it.tips && it.tips.length) h += '<section class="box"><h3>꿀팁</h3><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>';

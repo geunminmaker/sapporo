@@ -11,13 +11,13 @@ function wxLine(day) {
 function statusText() {
   const ph = tripPhase(), nn = nowNext();
   const head = '[삿포로 여행] ' + md(jstDate()) + '(' + dayOf(jstDate()) + ') ' + fmt(jstMin()) + ' 일본 시각';
-  if (ph === 'before') return head + '\n출발까지 ' + daysBetween(jstDate(), TRIP.start) + '일 남았어요. 1/23(토) 14:10 김해 출발 → 16:40 삿포로 도착 예정이에요.\n' + (window.STAY ? '숙소: ' + STAY.name + ' (1/23~1/27 4박)\n' : '') + '일정 보기: ' + location.origin + location.pathname;
+  if (ph === 'before') return head + '\n출발까지 ' + daysBetween(jstDate(), TRIP.start) + '일 남았어요. 1/23(토) 14:10 김해 출발 → 16:40 삿포로 도착 예정이에요.\n' + (window.STAYS ? '숙소: ' + STAYS.map(s => s.name + ' (' + md(s.checkin.date) + '~' + md(s.checkout.date) + ')').join(' → ') + '\n' : '') + '일정 보기: ' + location.origin + location.pathname;
   if (ph === 'after') return head + '\n삿포로 여행 잘 다녀왔어요!';
   const L = [head + ' · ' + (nn.i + 1) + '일차'];
   if (nn.cur) L.push('지금: ' + nn.cur.title + (nn.cur.place ? ' (' + nn.cur.place + ')' : ''));
   if (nn.next) L.push('다음: ' + nn.next.time + ' ' + nn.next.title);
   if (wx.now) L.push('날씨: ' + (WX[wx.now.weather_code] || '') + ' ' + Math.round(wx.now.temperature_2m) + '°');
-  if (window.STAY) L.push('숙소: ' + STAY.name + ' (' + STAY.ja + ', 오도리 공원 앞)');
+  if (window.STAYS) { const sn = stayNow(); L.push('숙소: ' + sn.name + ' (' + sn.ja + ')'); }
   L.push('둘 다 잘 다니고 있어요 :)', '일정 보기: ' + location.origin + location.pathname);
   return L.join('\n');
 }
@@ -40,7 +40,7 @@ function nowCardHtml() {
     if (next.ride) { const d = nextDeps(next.ride, m, 3); if (d.length) h += '<p class="trv">' + T.i + ' 다음 출발(확인된 시각표) ' + d.map(fmt).join(' · ') + '</p>'; }
   } else if (cur) h += '<p class="muted" style="margin:10px 0 0">오늘 일정의 마지막이에요. 수고했어요!</p>';
   h += '<div class="row">' + (next && next.lat ? '<a class="btn pri" target="_blank" rel="noopener" href="' + gdir(next, geo.pos) + '">다음 장소 길찾기</a>' : '') +
-    (window.STAY ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(stayPlace(), geo.pos) + '">🏨 숙소로</a>' : '') + (geo.on ? '' : '<button class="btn" id="geoOn">📍 내 위치 켜기</button>') + '<button class="btn" id="lateBtn">늦어졌어요</button></div></section>';
+    (window.STAYS ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(stayPlace(), geo.pos) + '">🏨 숙소로</a>' : '') + (geo.on ? '' : '<button class="btn" id="geoOn">📍 내 위치 켜기</button>') + '<button class="btn" id="lateBtn">늦어졌어요</button></div></section>';
   return h;
 }
 
@@ -93,7 +93,7 @@ VIEWS.home = {
     h += stayCardHtml();
 
     const est = TRIP.days.reduce((a, d) => a + dayEstimate(d), 0), spent = expSum();
-    h += '<section class="card"><div class="card-h"><h2>경비</h2><button class="lnk" data-go="more" data-arg="wallet">자세히 →</button></div><div class="stat3"><div><small>미리 결제</small><b>' + won(prepaidTotal()) + '</b><em>항공·보험</em></div><div><small>숙소 (현장 결제)</small><b>' + yen(STAY.price.jpy) + '</b><em>약 ' + won(STAY.price.krw) + ' · 4박</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>현지에서 쓴 돈</small><b>' + yen(spent) + '</b><em>' + (spent ? '약 ' + won(spent * rate) : '아직 없음') + '</em></div></div><p class="hint">숙소 ' + yen(STAY.price.jpy) + '(약 ' + won(STAY.price.krw) + ')는 체크인 때 현장 결제라 따로예요. 환율 ¥100 = ' + won(rate * 100) + (rateLive ? ' (실시간)' : ' (기본값)') + '</p></section>';
+    h += '<section class="card"><div class="card-h"><h2>경비</h2><button class="lnk" data-go="more" data-arg="wallet">자세히 →</button></div><div class="stat3"><div><small>미리 결제</small><b>' + won(prepaidTotal()) + '</b><em>항공·보험·숙소 2곳</em></div><div><small>현장 결제 (숙소)</small><b>' + yen(stayOnsiteJpy() + ONSITE_EXTRA_JPY) + '</b><em>뷰 호텔 ' + yen(stayOnsiteJpy()) + ' + 세금·전세탕</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>현지에서 쓴 돈</small><b>' + yen(spent) + '</b><em>' + (spent ? '약 ' + won(spent * rate) : '아직 없음') + '</em></div></div><p class="hint">숙소 현장 결제: 뷰 호텔 ' + yen(stayOnsiteJpy()) + '(체크인 때) + 숙박세·입탕세·전세탕 약 ' + yen(ONSITE_EXTRA_JPY) + '. 환율 ¥100 = ' + won(rate * 100) + (rateLive ? ' (실시간)' : ' (기본값)') + '</p></section>';
 
     h += '<div class="row wide"><button class="btn pri" data-go="ai">✨ AI에게 물어보기</button><button class="btn" id="helloBtn">💌 가족에게 안부 보내기</button></div>';
     el.innerHTML = h;

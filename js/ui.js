@@ -109,7 +109,7 @@ document.addEventListener('click', e => {
    화면에 나온 '¥숫자'(범위 '¥7,500~8,900' 포함)를 찾아 바로 뒤에 (약 ○원)을 작게 넣어요.
    바로 뒤에 이미 원화가 적혀 있으면 건너뛰어요. */
 const KRW_PER_JPY = 8.25;
-const YEN_RE = /¥\s?(\d[\d,]*)(?:\s*[~〜]\s*¥?\s?(\d[\d,]*))?/g;
+const YEN_RE = /¥\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\s*[~〜]\s*¥?\s?(\d{1,3}(?:,\d{3})+|\d+))?/g;
 const krwOf = s => Math.round(+s.replace(/,/g, '') * KRW_PER_JPY / 10) * 10;
 const krwTxt = n => n.toLocaleString('ko-KR') + '원';
 const SKIP_TAGS = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE)$/;
@@ -132,7 +132,9 @@ function annotateYen(root) {
     while ((m = YEN_RE.exec(s))) {
       const end = m.index + m[0].length;
       const after = followingText(node, end);
-      if (/^[^¥\d]{0,14}\d[\d,.]*\s*(만\s*)?원/.test(after) || /^\s*=/.test(after) && /원/.test(after)) continue;
+      const nx = node.nextSibling;
+      if (end === s.length && nx && nx.nodeType === 1 && nx.classList.contains('krw')) continue;
+      if (/^[^¥\d]{0,14}\d[\d,.]*(\s*[~〜]\s*\d[\d,.]*)?\s*(만\s*)?원/.test(after) || /^\s*=/.test(after) && /원/.test(after)) continue;
       const a = krwOf(m[1]), b = m[2] ? krwOf(m[2]) : 0;
       if (!a && !b) continue;
       frag = frag || document.createDocumentFragment();

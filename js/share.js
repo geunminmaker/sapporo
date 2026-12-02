@@ -14,7 +14,7 @@ const locOn = () => !!(S.ui.me && S.ui.shareLoc && aiKey());
 async function locPush(force) {
   if (!locOn() || !geo.pos || locBusy) return false;
   const p = geo.pos, L = locLastPush && locLastPush.me === S.ui.me ? locLastPush : null;
-  if (!force && L && Date.now() - L.t < 10 * 60e3 && (Date.now() - L.t < 60e3 || distKm(L.lat, L.lon, p.lat, p.lon) < 0.12)) return true;
+  if (!force && !locErr && L && Date.now() - L.t < 10 * 60e3 && (Date.now() - L.t < 60e3 || distKm(L.lat, L.lon, p.lat, p.lon) < 0.12)) return true;
   locBusy = true;
   try {
     const me = S.ui.me, meta = { lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), acc: String(Math.round(p.acc || 0)), t: String(Date.now()) };
@@ -26,7 +26,7 @@ async function locPush(force) {
     locLastPush = { me, lat: p.lat, lon: p.lon, t: Date.now() }; locErr = '';
     shared[me] = { lat: p.lat, lon: p.lon, acc: p.acc, t: Date.now() }; cache.set('loc.shared', shared);
     return true;
-  } catch (e) { locErr = navigator.onLine === false ? '인터넷 연결이 없어요' : '위치를 올리지 못했어요 (' + e.message + ')'; return false; } finally { locBusy = false; }
+  } catch (e) { const m = String(e.message || ''); locErr = navigator.onLine === false ? '인터넷 연결이 없어요. 연결되면 자동으로 다시 올려요' : /HTTP 401|HTTP 403/.test(m) ? 'AI 연결이 끊겨서 위치를 못 올렸어요. 초대 링크로 앱을 다시 열어 주세요 (' + m + ')' : /HTTP 429/.test(m) ? 'OpenAI 사용 한도에 걸려 위치를 못 올렸어요. 잠시 뒤 자동으로 다시 해요' : /^HTTP/.test(m) ? '위치를 올리지 못했어요 (' + m + '). 1분마다 다시 시도해요' : '위치 저장 서버(OpenAI)에 연결하지 못했어요. 와이파이·데이터, VPN·광고 차단 앱을 확인해 주세요. 1분마다 다시 시도해요 (' + m + ')'; return false; } finally { locBusy = false; }
 }
 async function locPull(force) {
   if (!aiKey() || (!force && Date.now() - locPulledAt < 60e3)) return shared;
@@ -62,7 +62,7 @@ function locCardHtml() {
   }).join('') + '</ul>';
   const a = shared.gm, b = shared.hw;
   if (a && b) { const d = distKm(a.lat, a.lon, b.lat, b.lon); h += '<p class="hint">두 사람 사이 거리: ' + (d < 0.1 ? '같은 곳에 있어요' : d < 1 ? '약 ' + Math.round(d * 100) * 10 + 'm' : '약 ' + d.toFixed(1) + 'km') + '</p>'; }
-  if (me) h += '<div class="row wide"><button class="btn ' + (S.ui.shareLoc ? '' : 'pri') + '" id="locToggle">' + (S.ui.shareLoc ? WHO[me] + ' 위치 공유 끄기' : '📍 ' + WHO[me] + ' 위치 가족과 공유하기') + '</button></div>' + (S.ui.shareLoc ? '<p class="hint' + (locErr || geo.err ? ' hot' : '') + '">' + (locErr || (geo.err && !geo.pos ? geo.err : '이 휴대폰은 <b>' + WHO[me] + '</b>(으)로 위치를 올려요. 앱을 열어 둔 동안만 올라가요.')) + '</p>' : '');
+  if (me) h += '<div class="row wide"><button class="btn ' + (S.ui.shareLoc ? '' : 'pri') + '" id="locToggle">' + (S.ui.shareLoc ? WHO[me] + ' 위치 공유 끄기' : '📍 ' + WHO[me] + ' 위치 가족과 공유하기') + '</button></div>' + (S.ui.shareLoc ? '<p class="hint' + (locErr || geo.err ? ' hot' : '') + '">' + (locErr || (geo.err && !geo.pos ? geo.err : '이 휴대폰은 <b>' + WHO[me] + '</b>(으)로 위치를 올려요. 앱을 열어 둔 동안만 올라가요.' + (locLastPush ? ' 마지막으로 올림: ' + agoText(locLastPush.t) : ''))) + '</p>' : '');
   else h += '<p class="lbl" style="margin-top:12px">이 휴대폰은 누구 건가요? (위치를 올리려면 골라 주세요)</p><div class="seg">' + [['gm', '근민'], ['hw', '호원'], ['', '가족 (보기만)']].map(([k, t]) => '<button data-me="' + k + '" class="' + (k === '' ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   return h + '</section>';
 }

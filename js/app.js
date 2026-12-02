@@ -50,7 +50,7 @@ async function refreshLive(force) {
   setInterval(tick, 15e3);
   setInterval(() => refreshLive(), 15 * 60e3);
   setInterval(() => { if (!document.hidden) loadJR().then(() => { if (idle() && (route.v === 'home' || route.v === 'plan')) rerender(); }); }, 5 * 60e3);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); locPush(true); locPull(true).then(() => { if (idle() && route.v === 'home') rerender(); }); if ((cache.age('wx.sapporo') || 1e12) > 10 * 60e3) refreshLive(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (geo.on || S.ui.geo) geoStart().then(() => { locPush(true); if (idle()) rerender(); }); else locPush(true); locPull(true).then(() => { if (idle() && route.v === 'home') rerender(); }); if ((cache.age('wx.sapporo') || 1e12) > 10 * 60e3) refreshLive(); } });
   window.addEventListener('online', () => refreshLive(true));
   geo.subs.push(() => { if (idle() && route.v === 'home') rerender(); });
   setInterval(() => { if (!document.hidden) { locPush(); if (route.v === 'home') locPull().then(() => { if (idle() && route.v === 'home') rerender(); }); } }, 60e3);

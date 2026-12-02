@@ -186,7 +186,8 @@ function nowNext() {
 }
 
 /* ---------- 비용 ---------- */
-let rate = cache.get('fx') || 9.3; // 1엔 = ?원 (실시간 값은 live.js)
+const rate = 8.25; // 1엔 = ?원. 사용자 지시: 앱의 모든 엔→원 환산은 ¥100 = 825원(2026-12-03) 고정
+let liveRate = cache.get('fx') || rate; // 환율 계산기만 실시간 값(live.js)
 const EXCAT = t => t === 'food' ? '식비' : t === 'dessert' ? '디저트·간식' : (isMove(t) || t === 'hotel') ? '교통' : /sight|activity|onsen/.test(t) ? '입장료·체험' : t === 'shop' ? '쇼핑' : '기타';
 const dayCostRows = items => items.filter(it => it.cost > 0).map(it => ({ id: it.id, time: it.time, title: it.title.replace(/^(점심|저녁|간식|야식|디저트(·쇼핑)?)\s*:\s*/, ''), place: it.place, cat: EXCAT(it.type), amt: it.cost * 2 }));
 const dayEstimate = day => dayCostRows(dayItems(day)).reduce((a, r) => a + r.amt, 0);

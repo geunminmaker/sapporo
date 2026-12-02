@@ -64,10 +64,10 @@ function clothes(lo) {
 let rateLive = false, rateDate = null;
 async function loadRate() {
   const c = cache.get('fx', 3 * 3600e3);
-  if (c) { rate = c; rateLive = true; rateDate = cache.get('fxd'); return; }
+  if (c) { liveRate = c; rateLive = true; rateDate = cache.get('fxd'); return; }
   try {
     const r = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW'); const j = await r.json();
-    if (j && j.rates && j.rates.KRW) { rate = j.rates.KRW; rateDate = j.date; rateLive = true; cache.set('fx', rate); cache.set('fxd', j.date); }
+    if (j && j.rates && j.rates.KRW) { liveRate = j.rates.KRW; rateDate = j.date; rateLive = true; cache.set('fx', liveRate); cache.set('fxd', j.date); }
   } catch (e) { rateDate = cache.get('fxd'); }
 }
 

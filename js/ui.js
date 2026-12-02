@@ -104,3 +104,48 @@ document.addEventListener('click', e => {
   if (t.dataset.ask != null) { closeSheet(); askAI(t.dataset.ask); return; }
   if (t.dataset.go) { e.preventDefault(); closeSheet(); go(t.dataset.go, t.dataset.arg); }
 });
+
+/* ---------- 엔화 옆에 원화(¥100 = 825원 고정) 작게 붙이기 ----------
+   화면에 나온 '¥숫자'(범위 '¥7,500~8,900' 포함)를 찾아 바로 뒤에 (약 ○원)을 작게 넣어요.
+   바로 뒤에 이미 원화가 적혀 있으면 건너뛰어요. */
+const KRW_PER_JPY = 8.25;
+const YEN_RE = /¥\s?(\d[\d,]*)(?:\s*[~〜]\s*¥?\s?(\d[\d,]*))?/g;
+const krwOf = s => Math.round(+s.replace(/,/g, '') * KRW_PER_JPY / 10) * 10;
+const krwTxt = n => n.toLocaleString('ko-KR') + '원';
+const SKIP_TAGS = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE)$/;
+function followingText(node, from) {
+  let t = node.nodeValue.slice(from);
+  let n = node;
+  while (t.length < 24 && n) {
+    let nx = n.nextSibling;
+    while (!nx && n.parentNode && n.parentNode !== document.body) { n = n.parentNode; nx = n.nextSibling; }
+    if (!nx) break;
+    t += nx.textContent || ''; n = nx;
+  }
+  return t.slice(0, 24);
+}
+function annotateYen(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.nodeValue.indexOf('¥') < 0 || !n.parentNode || SKIP_TAGS.test(n.parentNode.nodeName) || (n.parentNode.closest && n.parentNode.closest('.krw,[contenteditable],.nokrw'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(node => {
+    const s = node.nodeValue; let m, last = 0, frag = null; YEN_RE.lastIndex = 0;
+    while ((m = YEN_RE.exec(s))) {
+      const end = m.index + m[0].length;
+      const after = followingText(node, end);
+      if (/^[^¥\d]{0,14}\d[\d,.]*\s*(만\s*)?원/.test(after) || /^\s*=/.test(after) && /원/.test(after)) continue;
+      const a = krwOf(m[1]), b = m[2] ? krwOf(m[2]) : 0;
+      if (!a && !b) continue;
+      frag = frag || document.createDocumentFragment();
+      frag.appendChild(document.createTextNode(s.slice(last, end)));
+      const sm = document.createElement('small'); sm.className = 'krw';
+      sm.textContent = '(약 ' + (b ? krwTxt(a).replace(/원$/, '') + '~' + krwTxt(b) : krwTxt(a)) + ')';
+      frag.appendChild(sm); last = end;
+    }
+    if (!frag) return;
+    frag.appendChild(document.createTextNode(s.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+let krwQueued = false;
+new MutationObserver(() => { if (krwQueued) return; krwQueued = true; requestAnimationFrame(() => { krwQueued = false; annotateYen(document.body); }); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+document.addEventListener('DOMContentLoaded', () => annotateYen(document.body));

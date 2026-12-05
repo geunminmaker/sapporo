@@ -97,6 +97,8 @@ function stayHtml() {
     (tel ? '<dt>전화</dt><dd><a href="tel:' + esc(tel) + '">' + esc(H.tel) + '</a> <small class="muted">(숙소 대표 번호)</small></dd>' : '') + '</dl></section>';
 
   if (H.privateBath) { const b = H.privateBath; h += '<section class="card"><div class="card-h"><h2>♨️ 전세탕 예약</h2><span class="okc">● 예약 완료</span></div><dl class="kv"><dt>탕</dt><dd>' + esc(b.name) + '</dd><dt>날짜·시간</dt><dd>' + md(b.date) + '(' + dayOf(b.date) + ') ' + esc(b.time) + '</dd><dt>인원</dt><dd>' + b.people + '명</dd><dt>요금</dt><dd>' + yen(b.price) + ' (약 ' + won(b.price * 8.25) + ') · 체크아웃 때 결제</dd></dl><p class="hint">' + esc(b.note) + '</p></section>'; }
+  { const pay = (PREPAID.onsite || []).filter(o => o.t.indexOf(H.short || '§') === 0 || (H.id === 'h_hana' && /하나모미지/.test(o.t)) || (H.id === 'h_view' && /뷰 호텔/.test(o.t)) || (H.id === 'h_hoke' && /호케/.test(o.t)));
+    if (pay.length) { const sum = pay.reduce((a, o) => a + o.jpy, 0) + (H.price.paid ? 0 : H.price.jpy); h += '<section class="card"><div class="card-h"><h2>💴 현장에서 낼 돈</h2><b>' + yen(sum) + '</b></div><ul class="rows sm">' + (H.price.paid ? '' : '<li><div><span class="w">숙박비 (체크인 때)</span><b>' + yen(H.price.jpy) + '</b></div></li>') + pay.map(o => '<li><div><span class="w nokrw">' + esc(o.t) + '</span><b>' + yen(o.jpy) + '</b></div></li>').join('') + '</ul><p class="hint">' + (H.id === 'h_hana' ? '전세탕·니시키 차액·세금은 1/26 체크아웃 때 한 번에 내요. ' : '') + '숙박세는 추정이에요.</p></section>'; } }
 
   h += '<section class="card"><div class="card-h"><h2>이런 점이 좋아요</h2></div><ul class="pros">' + H.pros.map(([i, t, d]) => '<li><span class="pi">' + i + '</span><span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></span></li>').join('') + '</ul></section>';
 

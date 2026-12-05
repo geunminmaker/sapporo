@@ -6,7 +6,19 @@ const APP_VER = 'v2.2 · 2026-12-02';
 async function handleHash() {
   const h = location.hash;
   let m;
-  if ((m = /^#k(?:ey)?=(.+)$/.exec(h))) { history.replaceState(null, '', location.pathname + location.search + '#ai'); await aiConnect(decodeURIComponent(m[1])); }
+  if ((m = /^#k(?:ey)?=([^&]+)(?:&me=(gm|hw|fam))?/.exec(h))) {
+    const who = m[2];
+    history.replaceState(null, '', location.pathname + location.search + (who ? '#home' : '#ai'));
+    const ok = await aiConnect(decodeURIComponent(m[1]), false, who);
+    if (ok && who) {
+      // 사람별 초대 링크: 누구 휴대폰인지 정하고, 근민·호원은 위치 공유까지 바로 켜요 (위치 허락 창은 처음 한 번 떠요)
+      const was = S.ui.me;
+      if (who === 'fam') { delete S.ui.me; delete S.ui.shareLoc; } else { S.ui.me = who; S.ui.shareLoc = 1; }
+      if (was !== S.ui.me) locLastPush = null;
+      save(); renderRoute();
+      if (who !== 'fam') { const p = await geoStart(); if (p) { await locPush(true); await locPull(true); toast(WHO[who] + ' 위치 공유를 켰어요'); } else toast(geo.err || '위치 허락이 필요해요'); rerender(); }
+    }
+  }
   else if ((m = /^#s=(.+)$/.exec(h))) {
     history.replaceState(null, '', location.pathname + location.search + '#home');
     try {

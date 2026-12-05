@@ -63,12 +63,14 @@ function locCardHtml() {
   }).join('') + '</ul>';
   const pick = k => k === me && geo.pos && (!shared[k] || geo.pos.t > shared[k].t) ? geo.pos : shared[k], a = pick('gm'), b = pick('hw');
   if (a && b) { const d = distKm(a.lat, a.lon, b.lat, b.lon); h += '<p class="hint">두 사람 사이 거리: ' + (d < 0.1 ? '같은 곳에 있어요' : d < 1 ? '약 ' + Math.round(d * 100) * 10 + 'm' : '약 ' + d.toFixed(1) + 'km') + '</p>'; }
+  if (me || S.ui.meSet) h += '<p class="hint whome">이 휴대폰: <b>' + (me ? WHO[me] : '가족 (보기만)') + '</b> · <button class="lnk" id="mePick">' + (S.ui.mePick ? '닫기' : '잘못 골랐으면 여기서 바꾸기') + '</button> <small>(더보기 → 설정에서도 바꿀 수 있어요)</small></p>' + (S.ui.mePick ? '<div class="seg">' + [['', '가족 (보기만)'], ['gm', '근민'], ['hw', '호원']].map(([k, t]) => '<button data-me="' + k + '" class="' + ((me || '') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' : '');
   if (me) h += '<div class="row wide"><button class="btn ' + (S.ui.shareLoc ? '' : 'pri') + '" id="locToggle">' + (S.ui.shareLoc ? WHO[me] + ' 위치 공유 끄기' : '📍 ' + WHO[me] + ' 위치 가족과 공유하기') + '</button></div>' + (S.ui.shareLoc ? '<p class="hint' + (locErr || geo.err ? ' hot' : '') + '">' + (locErr || (geo.err && !geo.pos ? geo.err : '이 휴대폰은 <b>' + WHO[me] + '</b>(으)로 위치를 올려요. 앱을 열어 둔 동안만 올라가요.' + (locLastPush ? ' 마지막으로 올림: ' + agoText(locLastPush.t) : ''))) + '</p>' : '');
-  else h += '<p class="lbl" style="margin-top:12px">이 휴대폰은 누구 건가요? (위치를 올리려면 골라 주세요)</p><div class="seg">' + [['gm', '근민'], ['hw', '호원'], ['', '가족 (보기만)']].map(([k, t]) => '<button data-me="' + k + '" class="' + (k === '' ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
+  else if (!S.ui.meSet) h += '<p class="lbl" style="margin-top:12px">이 휴대폰은 누구 건가요? (위치를 올리려면 골라 주세요)</p><div class="seg">' + [['gm', '근민'], ['hw', '호원'], ['', '가족 (보기만)']].map(([k, t]) => '<button data-me="' + k + '" class="' + (k === '' ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   return h + '</section>';
 }
 document.addEventListener('click', async e => {
   const t = e.target; let b;
+  if (t.closest('#mePick')) { S.ui.mePick = S.ui.mePick ? 0 : 1; save(); rerender(); return; }
   if (t.closest('#locRefresh')) { toast('위치를 확인하는 중…'); if (S.ui.me) await geoStart(); const ok = locOn() ? await locPush(true) : null; await locPull(true); rerender(); toast(locOn() ? (ok ? '내 위치를 올리고 새로 받았어요' : (locErr || '위치를 올리지 못했어요')) : S.ui.me && geo.pos ? '내 위치를 새로 잡았어요 (공유는 꺼져 있어요)' : geo.err || '새로 받았어요'); return; }
   if (t.closest('#locToggle')) {
     if (S.ui.shareLoc) { delete S.ui.shareLoc; save(); rerender(); toast('위치 공유를 껐어요'); return; }
@@ -78,7 +80,7 @@ document.addEventListener('click', async e => {
   }
   if ((b = t.closest('[data-me]'))) {
     // 사람을 바꾸면 위치 공유는 다시 켜야 해요 (다른 사람 이름으로 잘못 올라가지 않게)
-    const was = S.ui.me; if (b.dataset.me) S.ui.me = b.dataset.me; else delete S.ui.me;
+    const was = S.ui.me; if (b.dataset.me) S.ui.me = b.dataset.me; else delete S.ui.me; S.ui.meSet = 1; delete S.ui.mePick;
     if (was !== S.ui.me) { delete S.ui.shareLoc; locLastPush = null; }
     save(); rerender();
   }

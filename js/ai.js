@@ -20,16 +20,16 @@ async function unsealKey(code) {
   const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(B.salt), iterations: B.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(B.iv) }, k, unb64(B.ct)));
 }
-async function aiConnect(input, quiet) {
+async function aiConnect(input, quiet, who) {
   const v = String(input || '').trim();
   if (!v) return false;
   if (/^sk-[A-Za-z0-9_-]{20,}$/.test(v)) { ls.set('ai.key', v); }
   else {
-    try { ls.set('ai.key', await unsealKey(v)); }
+    try { ls.set('ai.key', await unsealKey(v)); ls.set('ai.code', normCode(v)); }
     catch (e) { if (!quiet) toast(e.message === 'nokey' ? '이 앱에는 아직 AI 키가 들어 있지 않아요' : '초대 코드가 맞지 않아요'); return false; }
   }
   ls.set('ai.auto', null);
-  toast('AI 도우미가 연결됐어요 ✨'); aiRefresh(); return true;
+  if (!who) toast('AI 도우미가 연결됐어요 ✨'); aiRefresh(); return true;
 }
 
 /* ---------- 가장 좋은 모델 고르기: 계정에서 쓸 수 있는 모델 목록을 받아 가장 높은 버전의 대표 모델을 써요 ---------- */

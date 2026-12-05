@@ -344,3 +344,8 @@ body[data-view="ai"] main{padding-bottom:calc(170px + env(safe-area-inset-bottom
 .sum .krw, .stat3 .krw, .stat3 em .krw { display: block; margin: 0; }
 .xlsx-dl { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
 .xlsx-dl small { font-size: .75rem; color: var(--sub); }
+.evgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+.evth { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); overflow: hidden; text-align: left; color: var(--ink); }
+.evth img { width: 100%; height: 110px; object-fit: cover; object-position: top; display: block; }
+.evth span { font-size: .7rem; padding: 0 6px 6px; line-height: 1.3; }
+.evbig { width: 100%; height: auto; border-radius: 8px; display: block; }

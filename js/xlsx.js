@@ -47,6 +47,7 @@ async function buildPaymentsXlsx() {
   const row = ws.getRow(r++);
   row.values = ['', '정산', Math.abs(st.diff) < 1 ? '정산할 금액 없음' : (st.diff > 0 ? '호원 → 근민' : '근민 → 호원'), '', '', '', Math.round(Math.abs(st.diff)), Math.round(Math.abs(st.diff) * R)];
   row.font = { bold: true, color: { argb: 'FFC00000' } }; row.getCell(7).numFmt = '"¥"#,##0'; row.getCell(8).numFmt = '#,##0"원"';
+  try { await evAddSheet(wb); } catch (e) {}
   const out = await wb.xlsx.writeBuffer();
   return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }

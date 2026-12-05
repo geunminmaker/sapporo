@@ -82,7 +82,9 @@ document.addEventListener('click', async e => {
     // 사람을 바꾸면 위치 공유는 다시 켜야 해요 (다른 사람 이름으로 잘못 올라가지 않게)
     const was = S.ui.me; if (b.dataset.me) S.ui.me = b.dataset.me; else delete S.ui.me; S.ui.meSet = 1; delete S.ui.mePick;
     if (was !== S.ui.me) { delete S.ui.shareLoc; locLastPush = null; }
-    save(); rerender();
+    if (S.ui.me && aiKey()) S.ui.shareLoc = 1; // 근민·호원을 고르면 위치 공유를 바로 켜요
+    save(); closeSheet(); rerender();
+    if (S.ui.me && aiKey() && was !== S.ui.me) { toast('위치를 찾는 중…'); const p = geo.pos || await geoStart(); if (p) { const ok = await locPush(true); await locPull(true); rerender(); toast(ok ? WHO[S.ui.me] + ' 위치 공유를 켰어요' : (locErr || '위치를 올리지 못했어요')); } else { toast(geo.err || '위치 허락이 필요해요'); } }
   }
 });
 geo.subs.push(() => locPush());

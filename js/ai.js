@@ -29,7 +29,7 @@ async function aiConnect(input, quiet, who) {
     catch (e) { if (!quiet) toast(e.message === 'nokey' ? '이 앱에는 아직 AI 키가 들어 있지 않아요' : '초대 코드가 맞지 않아요'); return false; }
   }
   ls.set('ai.auto', null);
-  if (!who) toast('AI 도우미가 연결됐어요 ✨'); aiRefresh(); return true;
+  aiRefresh(); return true;
 }
 
 /* ---------- 가장 좋은 모델 고르기: 계정에서 쓸 수 있는 모델 목록을 받아 가장 높은 버전의 대표 모델을 써요 ---------- */

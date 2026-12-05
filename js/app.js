@@ -8,8 +8,13 @@ async function handleHash() {
   let m;
   if ((m = /^#k(?:ey)?=([^&]+)(?:&me=(gm|hw|fam))?/.exec(h))) {
     const who = m[2];
-    history.replaceState(null, '', location.pathname + location.search + (who ? '#home' : '#ai'));
+    history.replaceState(null, '', location.pathname + location.search + '#home');
     const ok = await aiConnect(decodeURIComponent(m[1]), false, who);
+    if (ok && !who && !S.ui.me && !S.ui.meSet) {
+      // 공통 초대 링크: 연결되면 누구 휴대폰인지 바로 물어봐요
+      renderRoute();
+      openSheet('<h2>이 휴대폰은 누구 건가요?</h2><p class="desc">근민·호원을 고르면 위치 공유가 바로 켜져요(위치 허락 창은 처음 한 번). 나중에 홈 \'두 사람 위치\'나 설정에서 바꿀 수 있어요.</p><div class="seg">' + [['gm', '근민'], ['hw', '호원'], ['', '가족 (보기만)']].map(([k, t]) => '<button data-me="' + k + '">' + t + '</button>').join('') + '</div>');
+    } else if (ok && !who) toast('AI 도우미가 연결됐어요 ✨');
     if (ok && who) {
       // 사람별 초대 링크: 누구 휴대폰인지 정하고, 근민·호원은 위치 공유까지 바로 켜요 (위치 허락 창은 처음 한 번 떠요)
       const was = S.ui.me;

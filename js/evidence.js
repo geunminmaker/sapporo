@@ -35,7 +35,7 @@ async function evOpen(btn) {
       h += '<button class="evth" data-evbig="' + url + '" data-evt="' + esc(it.t) + '"><img src="' + url + '" alt="" loading="lazy"><span>' + esc(it.t) + '</span></button>';
     }
     box.innerHTML = h + (g ? '</div>' : ''); btn.remove();
-  } catch (e) { btn.disabled = false; btn.textContent = '증빙 사진 보기'; toast(e.message === 'none' ? '아직 올라간 증빙이 없어요' : '증빙을 열지 못했어요. 초대 링크로 다시 연결해 주세요'); }
+  } catch (e) { btn.disabled = false; btn.textContent = '증빙 사진 보기'; toast(e.message === 'none' ? '아직 증빙 사진이 올라가지 않았어요. 근민이 열쇠를 보내면 올라가요' : '증빙을 열지 못했어요. 초대 링크로 다시 연결해 주세요'); }
 }
 document.addEventListener('click', e => {
   let b;

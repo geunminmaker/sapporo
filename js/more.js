@@ -44,6 +44,7 @@ function openPlace(id) {
 }
 
 /* ---------- 지갑 ---------- */
+function setFx(v) { if (v == null || v === FX_DEFAULT) delete S.ui.fx100; else S.ui.fx100 = v; save(); toast('¥100 = ' + (v || FX_DEFAULT) + '원으로 모든 금액을 다시 계산해요'); setTimeout(() => location.reload(), 600); }
 const EX_CATS = ['식비', '디저트·간식', '교통', '입장료·체험', '쇼핑', '숙소', '기타'];
 function settle() {
   const sp = S.exp.filter(e => e.split !== false), paid = { 근민: 0, 호원: 0 };
@@ -54,11 +55,13 @@ function settle() {
 function walletHtml() {
   const pre = prepaidTotal(), est = TRIP.days.reduce((a, d) => a + dayEstimate(d), 0), spent = expSum(), st = settle();
   let h = backBar('지갑');
-  h += '<section class="card"><div class="card-h"><h2>환율 계산기</h2><span class="muted">' + (rateLive ? '<span class="livedot"></span>' + (rateDate ? md(rateDate) + ' 기준' : '실시간') : '기본값') + '</span></div><div class="fx"><label><span>엔 ¥</span><input id="fxY" type="number" inputmode="numeric" placeholder="1000"></label><span class="eq">=</span><label><span>원 ₩</span><input id="fxW" type="number" inputmode="numeric" placeholder="' + Math.round(liveRate * 1000) + '"></label></div><p class="hint">¥100 = ' + won(liveRate * 100) + ' · 유럽중앙은행 기준 환율이라 카드·환전소 환율과 조금 달라요. 앱의 다른 원화 금액은 모두 ¥100 = 825원(12/3 기준)으로 계산해요.</p></section>';
+  h += '<section class="card"><div class="card-h"><h2>환율 계산기</h2><span class="muted">' + (rateLive ? '<span class="livedot"></span>' + (rateDate ? md(rateDate) + ' 기준' : '실시간') : '기본값') + '</span></div><div class="fx"><label><span>엔 ¥</span><input id="fxY" type="number" inputmode="numeric" placeholder="1000"></label><span class="eq">=</span><label><span>원 ₩</span><input id="fxW" type="number" inputmode="numeric" placeholder="' + Math.round(liveRate * 1000) + '"></label></div><p class="hint">¥100 = ' + won(liveRate * 100) + ' · 유럽중앙은행 기준 환율이라 카드·환전소 환율과 조금 달라요. </p>' +
+    '<div class="fxset"><b>앱 전체 환율</b><p class="desc">앱의 모든 원화 금액은 이 값으로 계산해요. 바꾸면 전부 한 번에 바뀌어요.</p><form id="fxForm" class="inl"><span>¥100 =</span><input name="fx" type="number" inputmode="decimal" step="0.1" min="100" max="3000" value="' + Math.round(rate * 1000) / 10 + '" required><span>원</span><button class="btn pri">적용</button></form><div class="row wide"><button class="btn" id="fxLive">지금 실시간 값(' + Math.round(liveRate * 100) + '원) 넣기</button>' + (S.ui.fx100 ? '<button class="btn" id="fxReset">기본값 825원으로</button>' : '') + '</div></div>' +
+    '<p class="hint"></section>';
 
-  const ons = stayOnsiteJpy() + ONSITE_EXTRA_JPY, onsW = ons * 8.25;
-  h += '<section class="card"><div class="card-h"><h2>전체 경비 한눈에</h2></div><div class="stat3"><div><small>미리 결제</small><b>' + won(pre) + '</b><em>1인 ' + won(pre / 2) + ' · 항공·보험·숙소 2곳</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>숙소 현장 결제</small><b>' + yen(ons) + '</b><em>약 ' + won(onsW) + ' · ¥100=825원</em></div><div><small>합계</small><b>' + won(pre + onsW + est * rate) + '</b><em>1인 약 ' + won((pre + onsW + est * rate) / 2) + '</em></div></div>' +
-    '<details class="fold in"><summary><h3>숙소 3곳 (모두 예약 완료)</h3><span><b>' + won(stayTotalKrw()) + '</b></span></summary><ul class="rows">' + STAYS.map(s => '<li><button data-go="more" data-arg="stay" data-stay="' + s.id + '"><span class="w">' + esc(s.name) + '<small>' + stayRange(s) + ' · ' + esc(s.via) + ' · ' + (s.price.paid ? '결제 완료' : '체크인 때 현장 결제 ' + yen(s.price.jpy)) + '</small></span><b>' + won(s.price.krw) + '</b></button></li>').join('') + '</ul><p class="hint">숙박비 합계 ' + won(stayTotalKrw()) + ' (뷰 호텔은 ¥32,448을 ¥100=825원으로 환산). 현장 추가: ' + esc(PREPAID.onsite.map(o => o.t + ' ' + yen(o.jpy)).join(', ')) + '</p></details>' +
+  const ons = stayOnsiteJpy() + ONSITE_EXTRA_JPY, onsW = ons * rate;
+  h += '<section class="card"><div class="card-h"><h2>전체 경비 한눈에</h2></div><div class="stat3"><div><small>미리 결제</small><b>' + won(pre) + '</b><em>1인 ' + won(pre / 2) + ' · 항공·보험·숙소 2곳</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>숙소 현장 결제</small><b>' + yen(ons) + '</b><em>약 ' + won(onsW) + ' · ' + fxTxt() + '</em></div><div><small>합계</small><b>' + won(pre + onsW + est * rate) + '</b><em>1인 약 ' + won((pre + onsW + est * rate) / 2) + '</em></div></div>' +
+    '<details class="fold in"><summary><h3>숙소 3곳 (모두 예약 완료)</h3><span><b>' + won(stayTotalKrw()) + '</b></span></summary><ul class="rows">' + STAYS.map(s => '<li><button data-go="more" data-arg="stay" data-stay="' + s.id + '"><span class="w">' + esc(s.name) + '<small>' + stayRange(s) + ' · ' + esc(s.via) + ' · ' + (s.price.paid ? '결제 완료' : '체크인 때 현장 결제 ' + yen(s.price.jpy)) + '</small></span><b>' + won(s.price.krw) + '</b></button></li>').join('') + '</ul><p class="hint">숙박비 합계 ' + won(stayTotalKrw()) + ' (뷰 호텔은 ¥32,448을 ' + fxTxt() + '으로 환산). 현장 추가: ' + esc(PREPAID.onsite.map(o => o.t + ' ' + yen(o.jpy)).join(', ')) + '</p></details>' +
     (PREPAID.share ? (() => { const sh = PREPAID.share, all = sh.rows.reduce((a, r) => a + r.total, 0); return '<details class="fold in share"><summary><h3>각자 부담한 돈 <small class="muted">(대략)</small></h3><span><b>' + won(all) + '</b></span></summary><ul class="rows sm">' + sh.rows.map(r => '<li><div><span class="w">' + esc(r.who) + ' <small>' + Math.round(r.total / all * 100) + '%</small><small>' + r.parts.map(p => esc(p[0]) + ' ' + won(p[1])).join(' · ') + '</small></span><b>' + won(r.total) + '</b></div></li>').join('') + '</ul><p class="hint">' + sh.notes.map(esc).join(' ') + ' 러프한 참고용 수치예요.</p></details>'; })() : '') +
     '<div class="xlsx-dl"><button class="btn pri" id="xlsxDl">📥 결제내역 엑셀 받기</button><small>최신 결제내역 + 이 휴대폰에 기록한 지출이 합쳐져요. 초대 링크로 연결된 휴대폰이면 결제 증빙 사진도 \'증빙 사진\' 시트로 들어가요.</small></div>' +
     '<details class="fold in"><summary><h3>미리 결제한 내역</h3><span><b>' + won(pre) + '</b></span></summary><ul class="rows">' + PREPAID.rows.map(r => '<li><div><span class="w">' + esc(r.t) + '<small>' + esc(r.d) + (r.cat === '숙소' ? '' : ' · ' + won(r.unit) + ' × ' + r.n + '명') + '</small></span><b>' + won(r.unit * r.n) + '</b></div></li>').join('') + '</ul><p class="hint">' + md(PREPAID.asOf) + ' 기준 · 전부 결제 완료. 아직 결제 전: ' + esc(PREPAID.todo.join(', ')) + '</p></details>' +
@@ -177,6 +180,9 @@ document.addEventListener('click', async e => {
   if (t.closest('#resetYes')) { localStorage.removeItem(KEY); location.reload(); return; }
   if (t.closest('#shareApp')) return shareText(location.origin + location.pathname, '삿포로 여행');
   if ((b = t.closest('[data-invite]'))) { const u = location.origin + location.pathname + '#k=' + ls.get('ai.code') + '&me=' + b.dataset.invite; try { await navigator.clipboard.writeText(u); toast('링크를 복사했어요. 카카오톡에 붙여 넣으세요'); } catch (x) { openSheet('<h2>이 링크를 복사해서 보내세요</h2><textarea class="ta" rows="4" readonly>' + esc(u) + '</textarea>'); } return; }
+  if (t.closest('#evKeyCopy')) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sapporo-evidence-v1:' + aiKey()))); const hx = 'EVKEY-' + Array.from(d, x => x.toString(16).padStart(2, '0')).join(''); try { await navigator.clipboard.writeText(hx); toast('복사했어요. Claude에게 붙여 넣어 주세요'); } catch (x) { openSheet('<h2>이 글자를 복사해서 보내 주세요</h2><textarea class="ta" rows="3" readonly>' + hx + '</textarea>'); } return; }
+  if (t.closest('#fxLive')) { setFx(Math.round(liveRate * 1000) / 10); return; }
+  if (t.closest('#fxReset')) { setFx(null); return; }
   if (t.closest('#swUpdate')) { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('sapporo-v')).map(k => caches.delete(k))); } catch (x) {} toast('최신 버전으로 다시 열어요'); setTimeout(() => location.reload(), 700); return; }
 });
 document.addEventListener('submit', e => {
@@ -194,6 +200,8 @@ document.addEventListener('submit', e => {
     save(); rerender(); toast(yen(v) + ' 기록했어요');
   } else if (f.id === 'pvForm') {
     e.preventDefault(); try { sessionStorage.setItem('preview', fd.get('d') + 'T' + fd.get('t')); } catch (x) {} location.hash = '#home'; location.reload();
+  } else if (f.id === 'fxForm') {
+    e.preventDefault(); const v = Math.round(+fd.get('fx') * 10) / 10; if (!(v >= 100 && v <= 3000)) { toast('100~3000 사이로 넣어 주세요'); return; } setFx(v);
   } else if (f.id === 'aiCodeForm') {
     e.preventDefault(); aiConnect(String(fd.get('code')));
   }

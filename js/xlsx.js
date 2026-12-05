@@ -19,6 +19,8 @@ async function buildPaymentsXlsx() {
   await loadExcelJs();
   const buf = await (await fetch(XLSX_SRC, { cache: 'no-cache' })).arrayBuffer();
   const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
+  // 앱에서 정한 환율을 결제내역 시트의 환율 칸(N3)에 넣고, 열 때 다시 계산하게 해요
+  try { const pw = wb.getWorksheet('결제내역'); if (pw && typeof pw.getCell('N3').value === 'number') pw.getCell('N3').value = Math.round(rate * 1000) / 10; wb.calcProperties = Object.assign(wb.calcProperties || {}, { fullCalcOnLoad: true }); } catch (e) {}
   const old = wb.getWorksheet('앱 지출 기록'); if (old) wb.removeWorksheet(old.id);
   const ws = wb.addWorksheet('앱 지출 기록', { views: [{ state: 'frozen', ySplit: 4 }] });
   const R = KRW_PER_JPY, list = S.exp.slice().sort((a, b) => (a.d + a.id).localeCompare(b.d + b.id));
@@ -27,7 +29,7 @@ async function buildPaymentsXlsx() {
   ws.mergeCells('A1:H1'); ws.getCell('A1').value = '앱에서 기록한 현지 지출';
   ws.getCell('A1').font = { bold: true, size: 14 };
   ws.mergeCells('A2:H2');
-  ws.getCell('A2').value = '받은 날 ' + new Date().toLocaleString('ko-KR') + ' · 이 휴대폰에 기록된 것만 들어가요 · 원화는 ¥100 = 825원 기준';
+  ws.getCell('A2').value = '받은 날 ' + new Date().toLocaleString('ko-KR') + ' · 이 휴대폰에 기록된 것만 들어가요 · 원화는 ' + fxTxt() + ' 기준';
   ws.getCell('A2').font = { size: 9, color: { argb: 'FF6B7280' } };
   const head = ['날짜', '어디서', '분류', '낸 사람', '결제', '나누기', '엔화 (¥)', '원화 (약)'];
   const hr = ws.getRow(4); hr.values = head; hr.font = { bold: true, color: { argb: 'FFFFFFFF' } };

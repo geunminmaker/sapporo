@@ -113,7 +113,7 @@ function liveDoc() {
   Object.keys(WHO).filter(k => !shared[k]).forEach(k => { if (sl.length) L.push('- ' + WHO[k] + '의 실제 위치: 아직 공유된 적 없음 (' + WHO[k] + ' 휴대폰에서 위치 공유를 켜야 함)'); });
   if (sl.length === 2) L.push('- 두 사람 사이 직선거리: 약 ' + distKm(sl[0].lat, sl[0].lon, sl[1].lat, sl[1].lon).toFixed(2) + 'km (떨어져 있으면 각자 위치를 따로 알려 줄 것)');
   if (!sl.length) L.push('- 실제 위치 공유: 아직 올라온 위치 없음 (근민·호원이 앱에서 위치 공유를 켜고 앱을 열어야 올라옴)');
-  L.push('- 환율: 앱 계산 기준 ¥100 = 825원 (사용자 지정, 2026-12-03) · 실시간 ¥100 = ' + Math.round(liveRate * 100) + '원' + (rateLive ? '' : ' (기본값)'));
+  L.push('- 환율: 앱 계산 기준 ' + fxTxt() + ' (사용자 지정) · 실시간 ¥100 = ' + Math.round(liveRate * 100) + '원' + (rateLive ? '' : ' (기본값)'));
   if (S.exp.length) L.push('- 현지 지출 기록: 총 ¥' + expSum() + ' (' + S.exp.length + '건). 최근: ' + S.exp.slice(-8).map(e => e.d.slice(5) + ' ' + (e.t || e.cat) + ' ¥' + e.jpy + ' ' + (e.who || '')).join(', '));
   const due = dueLeft(); if (ph === 'before' && due.length) L.push('- 아직 안 한 출발 전 할 일: ' + due.map(x => x.t + '(~' + x.d.slice(5) + ')').join(' / '));
   const fav = Object.keys(S.fav).map(id => (placeById(id) || {}).title).filter(Boolean); if (fav.length) L.push('- 찜한 곳: ' + fav.join(', '));

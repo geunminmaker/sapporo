@@ -102,7 +102,7 @@ VIEWS.home = {
 
 document.addEventListener('click', async e => {
   if (e.target.closest('#helloBtn')) return shareText(statusText());
-  if (e.target.closest('#geoOn')) { toast('위치를 찾는 중…'); const p = await geoStart(); toast(p ? '내 위치를 켰어요' : geo.err); rerender(); return; }
+  if (e.target.closest('#geoOn')) { toast('위치를 찾는 중…'); const p = await geoStart(true); toast(p ? '내 위치를 켰어요' : geo.err); rerender(); return; }
   if (e.target.closest('#lateBtn')) return shiftSheet();
 });
 document.addEventListener('change', e => {

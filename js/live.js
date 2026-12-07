@@ -73,13 +73,17 @@ async function loadRate() {
 
 /* ---------- 내 위치 (버튼을 눌러 켰을 때만) ---------- */
 const geo = { on: false, pos: null, err: null, watch: null, subs: [] };
-function geoStart() {
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const GEO_DENIED = IOS ? '아이폰이 이 앱의 위치를 막고 있어요. 설정 → 개인정보 보호 및 보안 → 위치 서비스 → \'Safari 웹 사이트\'를 \'앱을 사용하는 동안\' + 정확한 위치 켬으로 바꾼 뒤 아래 \'위치 다시 켜기\'를 눌러 주세요 (홈 화면 앱도 이 설정을 따라요)' : '위치 권한이 꺼져 있어요. 휴대폰 설정 → 애플리케이션 → (삼성 인터넷 또는 Chrome) → 권한 → 위치를 \'앱 사용 중에만 허용\'으로 바꾼 뒤 아래 \'위치 다시 켜기\'를 눌러 주세요';
+function geoStart(byTap) {
   if (!navigator.geolocation) { geo.err = '이 브라우저는 위치를 지원하지 않아요'; return Promise.resolve(null); }
   return new Promise(res => {
     let first = true;
-    const ok = p => { geo.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; geo.on = true; geo.err = null; S.ui.geo = 1; save(); geo.subs.forEach(f => { try { f(geo.pos); } catch (e) {} }); if (first) { first = false; res(geo.pos); } };
+    const ok = p => { geo.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; geo.on = true; geo.err = null; geo.errCode = 0; S.ui.geo = 1; save(); geo.subs.forEach(f => { try { f(geo.pos); } catch (e) {} }); if (first) { first = false; res(geo.pos); } };
     let coarse = false;
-    const no = e => { if (e.code !== 1 && !coarse) { coarse = true; navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, maximumAge: 5 * 60e3, timeout: 15e3 }); return; } geo.err = e.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요' : '위치를 찾지 못했어요'; if (first) { first = false; res(null); } };
+    const no = e => { if (e.code !== 1 && !coarse) { coarse = true; navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, maximumAge: 5 * 60e3, timeout: 15e3 }); return; } // 이미 위치를 받은 뒤 잠깐 끊긴 건 오류로 보지 않아요. 아이폰 홈 화면 앱은 화면을 누르지 않고 자동으로 위치를 물으면 거부로 답할 때가 있어서, 자동 시도의 거부는 '다시 켜기' 안내만 해요
+      if (geo.pos && Date.now() - geo.pos.t < 10 * 60e3 && e.code !== 1) { if (first) { first = false; res(geo.pos); } return; }
+      geo.err = e.code === 1 ? (byTap ? GEO_DENIED : '위치를 다시 켜려면 아래 \'위치 다시 켜기\'를 눌러 주세요') : e.code === 3 ? '위치를 찾는 데 시간이 너무 걸렸어요. 실내라면 창가로 가서 \'위치 다시 켜기\'를 눌러 주세요' : '지금 위치를 잡지 못했어요 (GPS 신호 없음). 잠시 뒤 \'위치 다시 켜기\'를 눌러 주세요'; geo.errCode = e.code; if (first) { first = false; res(null); } };
     if (geo.watch != null) navigator.geolocation.clearWatch(geo.watch);
     geo.watch = navigator.geolocation.watchPosition(ok, no, { enableHighAccuracy: true, maximumAge: 30e3, timeout: 15e3 });
   });

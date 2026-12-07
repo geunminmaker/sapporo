@@ -49,5 +49,5 @@ VIEWS.map = {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-mapday]');
   if (b) { if (b.dataset.mapday === 'all') mapMode = 'all'; else { mapMode = 'day'; curDay = Number(b.dataset.mapday); } VIEWS.map.render(); return; }
-  if (e.target.closest('#mapMe')) { toast('위치를 찾는 중…'); const p = geo.pos || await geoStart(); if (!p) { toast(geo.err); return; } drawMap(); mapObj && mapObj.setView([p.lat, p.lon], 15); }
+  if (e.target.closest('#mapMe')) { toast('위치를 찾는 중…'); const p = geo.pos || await geoStart(true); if (!p) { toast(geo.err); return; } drawMap(); mapObj && mapObj.setView([p.lat, p.lon], 15); }
 });

@@ -1,0 +1,206 @@
+{
+ "fetchedAt": "2026-12-12T10:25:18+00:00",
+ "source": "https://www3.jrhokkaido.co.jp/webunkou/",
+ "areas": {
+  "spo": {
+   "ko": {
+    "time": "2026년 12월 12일 19시 25분 현재",
+    "today": {
+     "date": "12/12",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/13",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    }
+   },
+   "ja": {
+    "time": "2026年12月12日 19時25分現在",
+    "today": {
+     "date": "12/12",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/13",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    }
+   }
+  },
+  "dohoku": {
+   "ko": {
+    "time": "2026년 12월 12일 19시 25분 현재",
+    "today": {
+     "date": "12/12",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/13",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    }
+   },
+   "ja": {
+    "time": "2026年12月12日 19時25分現在",
+    "today": {
+     "date": "12/12",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/13",
+     "area": 0,
+     "lines": {
+      "express": 0,
+      "airport": 0,
+      "hakochise": 0,
+      "hakodateLiner": 0,
+      "hakodate": 0,
+      "gakuen": 0,
+      "sekisho": 0,
+      "muroran": 0,
+      "nemuro": 0,
+      "hidaka": 0,
+      "soya": 0,
+      "sekihoku": 0,
+      "furano": 0,
+      "rumoi": 0,
+      "senmo": 0,
+      "hanasaki": 0
+     },
+     "notes": []
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,218 @@
+{
+ "fetchedAt": "2026-12-26T16:30:09+00:00",
+ "source": "https://www3.jrhokkaido.co.jp/webunkou/",
+ "areas": {
+  "spo": {
+   "ko": {
+    "time": "2026년 12월 27일 01시 30분 현재",
+    "today": {
+     "date": "12/26",
+     "area": 2,
+     "lines": {
+      "express": 2,
+      "airport": 2,
+      "hakochise": 2,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/27",
+     "area": 1,
+     "lines": {
+      "express": 1,
+      "airport": 2,
+      "hakochise": 1,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": [
+      {
+       "time": "2026년 12월 27일 00시 15분 현재",
+       "title": "사유：대설",
+       "text": ""
+      }
+     ]
+    }
+   },
+   "ja": {
+    "time": "2026年12月27日 01時30分現在",
+    "today": {
+     "date": "12/26",
+     "area": 2,
+     "lines": {
+      "express": 2,
+      "airport": 2,
+      "hakochise": 2,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/27",
+     "area": 1,
+     "lines": {
+      "express": 1,
+      "airport": 2,
+      "hakochise": 1,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": [
+      {
+       "time": "2026年12月27日 00時15分現在",
+       "title": "【雪による列車への影響について】                                                                                                        ",
+       "text": "１２／２５～２６にかけての暴風雪の影響により、12月27日の一部の列車に運休が出ています。<BR>札幌圏も運休が多数発生する見込みですが、詳細が決まり次第お知らせします。<BR>【12/27　運転見合わせ】<BR>・函館線 小樽～長万部間：終日<BR>・根室線 新得～帯広間　普通列車：始発～１３時００分頃まで<BR>　　　　帯広～釧路間　普通列車：始発～１４時００分頃まで<BR>・釧網線 全線（釧路～網走間）：始発～１６時００分頃まで<BR>・花咲線 釧路～厚岸間：始発～１０時００分頃まで<BR>　　　　厚岸～根室間：始発～１２時００分頃まで"
+      }
+     ]
+    }
+   }
+  },
+  "dohoku": {
+   "ko": {
+    "time": "2026년 12월 27일 01시 30분 현재",
+    "today": {
+     "date": "12/26",
+     "area": 2,
+     "lines": {
+      "express": 2,
+      "airport": 2,
+      "hakochise": 2,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/27",
+     "area": 2,
+     "lines": {
+      "express": 2,
+      "airport": 2,
+      "hakochise": 2,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": []
+    }
+   },
+   "ja": {
+    "time": "2026年12月27日 01時30分現在",
+    "today": {
+     "date": "12/26",
+     "area": 2,
+     "lines": {
+      "express": 2,
+      "airport": 2,
+      "hakochise": 2,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": []
+    },
+    "tomorrow": {
+     "date": "12/27",
+     "area": 2,
+     "lines": {
+      "express": 2,
+      "airport": 2,
+      "hakochise": 2,
+      "hakodateLiner": 2,
+      "hakodate": 2,
+      "gakuen": 2,
+      "sekisho": 2,
+      "muroran": 2,
+      "nemuro": 2,
+      "hidaka": 2,
+      "soya": 2,
+      "sekihoku": 2,
+      "furano": 2,
+      "rumoi": 2,
+      "senmo": 2,
+      "hanasaki": 2
+     },
+     "notes": []
+    }
+   }
+  }
+ }
+}

@@ -359,6 +359,9 @@ body[data-view="ai"] main{padding-bottom:calc(170px + env(safe-area-inset-bottom
 .talk-side.on .talk-mic { box-shadow: 0 0 0 4px rgba(36,86,230,.25); animation: talkpulse 1.2s infinite; }
 .tm-i { font-size: 1.6rem; }
 @keyframes talkpulse { 50% { opacity: .75; } }
+.talk-last { padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.talk-last .out { font-size: 1.3rem; font-weight: 700; margin: 0; }
+.talk-last .pron { font-size: .85rem; color: var(--sub); margin: 4px 0 0; }
 .talk-live { font-size: 1.05rem; padding: 8px 10px; background: var(--soft); border-radius: 10px; }
 .talk-log { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .talk-log li { padding: 10px 12px; border-radius: 12px; background: var(--soft); }

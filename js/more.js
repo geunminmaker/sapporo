@@ -5,12 +5,14 @@ const MORE = [
   ['places', '🧭', '가볼 곳', '일정에 없지만 넣을 만한 곳 60여 곳'],
   ['wallet', '💴', '지갑', '환율 · 미리 결제 · 지출 기록 · 정산'],
   ['check', '✅', '체크리스트', '출발 전 할 일 · 짐 · 먹킷리스트'],
+  ['hana', '♨️', '하나모미지 서비스 확인 문장', '전세탕·니시키 차액이 청구되면 보여 줄 일본어'],
   ['talk', '🎙️', '실시간 통역기', '한국어 ↔ 일본어 · 마이크 따로 · 소리로 읽어 줌'],
   ['ja', '🗣️', '일본어', '장소별 문장 · 하나모미지 보상 · 비밀 카레 · 읽어 주기'],
   ['info', '📖', '여행 정보', '교통 · 온천 매너 · 쇼핑 · 입국 등'],
   ['sos', '🆘', '비상 연락처', '경찰 · 구급 · 영사관 · 보험'],
   ['set', '⚙️', '설정', 'AI 연결 · 글씨 크기 · 백업']
 ];
+const hanaCompHtml = () => '<section class="card"><p class="desc">12/26 호텔 메일: <b>요리 업그레이드와 전세탕을 서비스</b>로 해 준다고 했어요. 기본 저녁(시오리)은 이미 낸 숙박비에 들어 있고, 서비스는 <b>니시키로 올린 차액(원래 2인 ¥7,000)</b>과 <b>전세탕 덴노유(원래 ¥2,200)</b>예요. 입탕세·숙박세(약 ¥1,100)만 내면 돼요. 체크인 때 먼저 확인하고, 체크아웃 때 청구되면 상황에 맞는 문장을 누르세요. 메일 화면도 같이 보여 주면 좋아요.</p></section><section class="card">' + phraseList(SPOT_JA.hanacomp.list) + '</section>';
 const backBar = t => '<div class="back"><button data-go="more" aria-label="뒤로">‹ 더보기</button><h1>' + t + '</h1></div>';
 let placeFilter = 'all', jaQ = '', infoQ = '';
 
@@ -145,6 +147,7 @@ VIEWS.more = {
     else if (arg === 'sos') el.innerHTML = backBar('비상 연락처') + infoHtml(/비상 연락처/) + '<details class="card fold"><summary><h2>여행자보험 보장 요약</h2></summary><dl class="kv">' + PREPAID.insurance.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl><p class="hint">병원에 가면 진단서와 영수증을 꼭 받아 두세요. 도난은 경찰 신고 확인서가 필요해요.</p></details>' + infoHtml(/아플 때|지진|잃어버렸|결항|스스키노 밤/);
     else if (arg === 'set') el.innerHTML = setHtml();
     else if (arg === 'talk') el.innerHTML = talkHtml();
+    else if (arg === 'hana') el.innerHTML = backBar('하나모미지 서비스 확인') + hanaCompHtml();
     else el.innerHTML = '<h1 class="pt">더보기</h1><ul class="menu">' + MORE.map(([k, i, t, d]) => '<li><button data-go="more" data-arg="' + k + '"><span class="mi">' + i + '</span><span><b>' + t + '</b><em>' + d + '</em></span><span class="chev">›</span></button></li>').join('') + '</ul>';
   }
 };

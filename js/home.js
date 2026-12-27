@@ -40,7 +40,7 @@ function nowCardHtml() {
     if (next.ride) { const d = nextDeps(next.ride, m, 3); if (d.length) h += '<p class="trv">' + T.i + ' 다음 출발(확인된 시각표) ' + d.map(fmt).join(' · ') + '</p>'; }
   } else if (cur) h += '<p class="muted" style="margin:10px 0 0">오늘 일정의 마지막이에요. 수고했어요!</p>';
   h += '<div class="row">' + (next && next.lat ? '<a class="btn pri" target="_blank" rel="noopener" href="' + gdir(next, geo.pos) + '">다음 장소 길찾기</a>' : '') +
-    (window.STAYS ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(stayPlace(), geo.pos) + '">🏨 숙소로</a>' : '') + (geo.on ? '' : '<button class="btn" id="geoOn">📍 내 위치 켜기</button>') + '<button class="btn" id="lateBtn">늦어졌어요</button></div></section>';
+    (window.STAYS ? '<a class="btn" target="_blank" rel="noopener" href="' + gdir(stayPlace(), geo.pos) + '">🏨 숙소로</a>' : '') + (geo.on ? '' : '<button class="btn" id="geoOn">📍 내 위치 켜기</button>') + '<button class="btn" id="lateBtn">늦어졌어요</button><button class="btn" data-go="more" data-arg="talk">🎙️ 통역기</button></div></section>';
   return h;
 }
 
@@ -93,7 +93,7 @@ VIEWS.home = {
     h += stayCardHtml();
 
     const est = TRIP.days.reduce((a, d) => a + dayEstimate(d), 0), spent = expSum();
-    h += '<section class="card"><div class="card-h"><h2>경비</h2><button class="lnk" data-go="more" data-arg="wallet">자세히 →</button></div><div class="stat3"><div><small>미리 결제</small><b>' + won(prepaidTotal()) + '</b><em>항공·보험·숙소 2곳</em></div><div><small>현장 결제 (숙소)</small><b>' + yen(stayOnsiteJpy() + ONSITE_EXTRA_JPY) + '</b><em>뷰 호텔 ' + yen(stayOnsiteJpy()) + ' + 세금·전세탕·석식 업그레이드</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>현지에서 쓴 돈</small><b>' + yen(spent) + '</b><em>' + (spent ? '약 ' + won(spent * rate) : '아직 없음') + '</em></div></div><p class="hint">숙소 현장 결제: 뷰 호텔 ' + yen(stayOnsiteJpy()) + '(체크인 때) + 숙박세·입탕세·전세탕·니시키 차액 약 ' + yen(ONSITE_EXTRA_JPY) + '. 원화는 ' + fxTxt() + ' 기준</p></section>';
+    h += '<section class="card"><div class="card-h"><h2>경비</h2><button class="lnk" data-go="more" data-arg="wallet">자세히 →</button></div><div class="stat3"><div><small>미리 결제</small><b>' + won(prepaidTotal()) + '</b><em>항공·보험·숙소 2곳</em></div><div><small>현장 결제 (숙소)</small><b>' + yen(stayOnsiteJpy() + ONSITE_EXTRA_JPY) + '</b><em>뷰 호텔 ' + yen(stayOnsiteJpy()) + ' + 숙박세·입탕세</em></div><div><small>현지 예상 (2인)</small><b>' + yen(est) + '</b><em>약 ' + won(est * rate) + '</em></div><div><small>현지에서 쓴 돈</small><b>' + yen(spent) + '</b><em>' + (spent ? '약 ' + won(spent * rate) : '아직 없음') + '</em></div></div><p class="hint">숙소 현장 결제: 뷰 호텔 ' + yen(stayOnsiteJpy()) + '(체크인 때) + 숙박세·입탕세 약 ' + yen(ONSITE_EXTRA_JPY) + '. 원화는 ' + fxTxt() + ' 기준</p></section>';
 
     h += '<div class="row wide"><button class="btn pri" data-go="ai">✨ AI에게 물어보기</button><button class="btn" id="helloBtn">💌 가족에게 안부 보내기</button></div>';
     el.innerHTML = h;

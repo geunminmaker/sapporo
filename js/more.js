@@ -5,7 +5,8 @@ const MORE = [
   ['places', '🧭', '가볼 곳', '일정에 없지만 넣을 만한 곳 60여 곳'],
   ['wallet', '💴', '지갑', '환율 · 미리 결제 · 지출 기록 · 정산'],
   ['check', '✅', '체크리스트', '출발 전 할 일 · 짐 · 먹킷리스트'],
-  ['ja', '🗣️', '일본어', '장소별 문장 · 읽어 주기 · 크게 보여 주기'],
+  ['talk', '🎙️', '실시간 통역기', '한국어 ↔ 일본어 · 마이크 따로 · 소리로 읽어 줌'],
+  ['ja', '🗣️', '일본어', '장소별 문장 · 하나모미지 보상 · 비밀 카레 · 읽어 주기'],
   ['info', '📖', '여행 정보', '교통 · 온천 매너 · 쇼핑 · 입국 등'],
   ['sos', '🆘', '비상 연락처', '경찰 · 구급 · 영사관 · 보험'],
   ['set', '⚙️', '설정', 'AI 연결 · 글씨 크기 · 백업']
@@ -143,6 +144,7 @@ VIEWS.more = {
     else if (arg === 'info') el.innerHTML = backBar('여행 정보') + '<input class="search" id="infoQ" type="search" placeholder="찾기 (예: 면세, 온천, 버스)" value="' + esc(infoQ) + '"><div id="infoList">' + infoHtml() + '</div>';
     else if (arg === 'sos') el.innerHTML = backBar('비상 연락처') + infoHtml(/비상 연락처/) + '<details class="card fold"><summary><h2>여행자보험 보장 요약</h2></summary><dl class="kv">' + PREPAID.insurance.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl><p class="hint">병원에 가면 진단서와 영수증을 꼭 받아 두세요. 도난은 경찰 신고 확인서가 필요해요.</p></details>' + infoHtml(/아플 때|지진|잃어버렸|결항|스스키노 밤/);
     else if (arg === 'set') el.innerHTML = setHtml();
+    else if (arg === 'talk') el.innerHTML = talkHtml();
     else el.innerHTML = '<h1 class="pt">더보기</h1><ul class="menu">' + MORE.map(([k, i, t, d]) => '<li><button data-go="more" data-arg="' + k + '"><span class="mi">' + i + '</span><span><b>' + t + '</b><em>' + d + '</em></span><span class="chev">›</span></button></li>').join('') + '</ul>';
   }
 };

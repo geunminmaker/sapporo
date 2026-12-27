@@ -1,6 +1,6 @@
 /* 시작: 초대 링크 처리, 실시간 갱신, 오프라인 저장 */
 'use strict';
-const APP_VER = 'v3.1.1 · 2026-12-28';
+const APP_VER = 'v3.1.2 · 2026-12-28';
 
 /* 주소 뒤 #k=초대코드 / #s=공유 데이터 처리 (주소창에서는 바로 지워요) */
 async function handleHash() {

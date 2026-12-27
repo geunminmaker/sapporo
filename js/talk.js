@@ -7,7 +7,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let talkLog = (() => { try { return JSON.parse(localStorage.getItem('talk.log')) || []; } catch (e) { return []; } })();
 let talkRec = null, talkSide = null, talkInterim = '', talkBusy = 0;
 const TALK = {
-  ko: { lang: 'ko-KR', flag: '🇰🇷', btn: '한국어로 말하기', hint: '눌러서 한국어로 말하면 일본어로 바꿔 읽어 줘요', to: 'ja' },
+  ko: { lang: 'ko-KR', flag: '🇰🇷', btn: '한국어로 말하기', hint: '눌러서 한국어로 말하면 일본어로 바꿔 보여 줘요', to: 'ja' },
   ja: { lang: 'ja-JP', flag: '🇯🇵', btn: '日本語で話す', hint: '相手の方が押して日本語で話すと、韓国語に訳します', to: 'ko' }
 };
 const saveTalk = () => { try { localStorage.setItem('talk.log', JSON.stringify(talkLog.slice(-60))); } catch (e) {} };
@@ -98,7 +98,7 @@ async function talkHandle(text, from) {
   text = String(text || '').trim(); if (!text) return;
   const e = { id: Date.now().toString(36), from, src: text, t: '', p: '', at: Date.now(), busy: 1 };
   talkLog.push(e); talkBusy++; talkRender();
-  try { const r = await talkTranslate(text, from); e.t = r.t; e.p = r.p || ''; delete e.busy; talkRender(); talkVoice(e); }
+  try { const r = await talkTranslate(text, from); e.t = r.t; e.p = r.p || ''; }
   catch (x) { e.err = navigator.onLine === false ? '인터넷 연결이 없어요' : '번역하지 못했어요 (' + x.message + ')'; }
   delete e.busy; talkBusy--; saveTalk(); talkRender();
 }
@@ -165,7 +165,7 @@ function talkSideHtml(side) {
   const T = TALK[side], on = talkSide === side;
   return '<div class="talk-side ' + side + (on ? ' on' : '') + '"><button class="talk-mic" data-talk="' + side + '"><span class="tm-i">' + (on ? '⏹' : '🎙️') + '</span><b>' + T.flag + ' ' + (on ? (side === 'ko' ? '듣는 중… 다 말하면 눌러요' : '聞いています…') : T.btn) + '</b></button>' +
     (on ? '<p class="talk-live">' + (talkInterim ? esc(talkInterim) : (side === 'ko' ? '🔴 녹음 중 <span id="talkSec"></span> · 말이 끝나면 자동으로 번역해요' : '🔴 録音中 <span id="talkSec"></span> · 話し終わると自動で翻訳します')) + '</p>' : talkHear === side ? '<p class="talk-live muted">' + (side === 'ko' ? '알아듣는 중…' : '聞き取り中…') + '</p>' : talkLastHtml(side) || '<p class="hint">' + T.hint + '</p>') +
-    '<form class="talk-type inl" data-talktype="' + side + '"><input name="q" placeholder="' + (side === 'ko' ? '또는 한국어로 쓰기' : 'または日本語で入力') + '" autocomplete="off"><button class="btn">' + (side === 'ko' ? '번역' : '翻訳') + '</button></form></div>';
+    (side === 'ko' ? '<form class="talk-type inl" data-talktype="ko"><input name="q" placeholder="또는 한국어로 쓰기" autocomplete="off"><button class="btn">번역</button></form>' : '') + '</div>';
 }
 function talkLogHtml() {
   if (!talkLog.length) return '<p class="empty">아직 대화가 없어요. 위 버튼을 눌러 말해 보세요.</p>';
@@ -173,13 +173,13 @@ function talkLogHtml() {
     const toJa = e.from === 'ko';
     return '<li class="' + e.from + '"><small>' + (toJa ? '🇰🇷 → 🇯🇵' : '🇯🇵 → 🇰🇷') + ' · ' + new Date(e.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + '</small><p class="src">' + esc(e.src) + '</p>' +
       (e.busy ? '<p class="out muted">번역 중…</p>' : e.err ? '<p class="out hot">' + esc(e.err) + ' <button class="lnk" data-talkretry="' + e.id + '">다시</button></p>' :
-        '<p class="out">' + esc(e.t) + '</p>' + (e.p ? '<p class="pron">' + esc(e.p) + '</p>' : '') + '<div class="row"><button class="btn sm" data-talksay="' + e.id + '">🔊 다시 듣기</button>' + (toJa ? '<button class="btn sm" data-big="' + esc(e.t) + '" data-ko="' + esc(e.src) + '">🔍 크게 보여 주기</button>' : '') + '</div>') + '</li>';
+        '<p class="out">' + esc(e.t) + '</p>' + (e.p ? '<p class="pron">' + esc(e.p) + '</p>' : '') + '<div class="row"><button class="btn sm" data-talksay="' + e.id + '">🔊 듣기</button>' + (toJa ? '<button class="btn sm" data-big="' + esc(e.t) + '" data-ko="' + esc(e.src) + '">🔍 크게 보여 주기</button>' : '') + '</div>') + '</li>';
   }).join('') + '</ul><div class="row wide"><button class="btn" id="talkClear">대화 지우기</button></div>';
 }
 function talkHtml() {
   let h = backBar('실시간 통역기');
   if (!aiKey()) return h + '<section class="card"><h2>AI 연결이 필요해요</h2><p class="desc">번역은 AI 도우미를 써요. 근민이 보낸 초대 링크로 앱을 열면 바로 쓸 수 있어요.</p></section>';
-  h += '<p class="hint">휴대폰을 둘 사이에 놓고, 각자 자기 쪽 버튼을 눌러 말하세요. 말을 끝내고 잠깐 조용하면 AI가 알아듣고 자연스럽게 번역해서 사람 목소리로 읽어 줘요. 번역은 앞 대화 흐름도 기억해요.' + (canRecord() || SR ? '' : ' <b class="hot">이 브라우저는 음성 인식이 안 돼서 글로만 쓸 수 있어요 (아이폰은 Safari, 안드로이드는 Chrome 권장).</b>') + '</p>';
+  h += '<p class="hint">휴대폰을 둘 사이에 놓고, 각자 자기 쪽 버튼을 눌러 말하세요. 말을 끝내고 잠깐 조용하면 AI가 알아듣고 자연스럽게 번역해서 화면에 보여 줘요. 소리로 듣고 싶으면 대화 기록의 [🔊 듣기]를 누르세요. 번역은 앞 대화 흐름도 기억해요.' + (canRecord() || SR ? '' : ' <b class="hot">이 브라우저는 음성 인식이 안 돼서 글로만 쓸 수 있어요 (아이폰은 Safari, 안드로이드는 Chrome 권장).</b>') + '</p>';
   h += '<section class="card talk-wrap"><div class="talk-flip">' + talkSideHtml('ja') + '</div>' + talkSideHtml('ko') + '</section>';
   h += '<section class="card"><div class="card-h"><h2>대화</h2>' + (talkBusy ? '<span class="muted">번역 중…</span>' : '') + '</div><div id="talkLogBox">' + talkLogHtml() + '</div></section>';
   return h;

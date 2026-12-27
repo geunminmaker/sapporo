@@ -52,7 +52,7 @@ function sayJa(text) {
 function showBig(ja, ko) {
   openSheet('<div class="big"><p class="big-ko">' + esc(ko || '이걸 보여 주세요') + '</p><p class="big-ja">' + esc(ja) + '</p><div class="row"><button class="btn pri" data-say="' + esc(ja) + '">🔊 읽어 주기</button><button class="btn" data-close>닫기</button></div><p class="hint">같은 버튼을 한 번 더 누르면 천천히 읽어요.</p></div>');
 }
-const phraseList = list => '<ul class="phr">' + list.map(p => '<li><button type="button" data-say="' + esc(p[1]) + '"><b>' + esc(p[0]) + '</b><span class="rd">🔊 ' + esc(p[2]) + '</span><span class="ja">' + esc(p[1]) + '</span></button><button type="button" class="bigb" data-big="' + esc(p[1]) + '" data-ko="' + esc(p[0]) + '" aria-label="크게 보여 주기">크게</button></li>').join('') + '</ul>';
+const phraseList = list => '<ul class="phr">' + list.map(p => '<li><button type="button" data-say="' + esc(p[1]) + '"><b>' + esc(p[0]) + '</b>' + (p[2] ? '<span class="rd">🔊 ' + esc(p[2]) + '</span>' : '') + '<span class="ja">' + esc(p[1]) + '</span></button><button type="button" class="bigb" data-big="' + esc(p[1]) + '" data-ko="' + esc(p[0]) + '" aria-label="크게 보여 주기">크게</button></li>').join('') + '</ul>';
 
 /* ---------- 공유 ---------- */
 async function shareText(text, title) {

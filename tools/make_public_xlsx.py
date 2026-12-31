@@ -28,6 +28,7 @@ SUBS = [
 def clean(s):
     for rx, rep in SUBS:
         s = rx.sub(rep, s)
+    s = re.sub(r'山内[ \u3000]*健児', '호텔 담당자', s)  # 호텔 직원 성명은 공개 사본에 안 남김
     s = re.sub(r'[ \t]+([,)])', r'\1', s)
     return re.sub(r'[ \t]{2,}', ' ', s)
 

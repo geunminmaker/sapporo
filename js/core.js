@@ -74,9 +74,9 @@ function planOf(day) {
 }
 function planChoices(day) {
   const out = [{ k: 'auto', label: '자동' }, { k: 'A', label: day.planLabel || '기본' }];
-  if (TRIP.planB && TRIP.planB[day.id]) out.push({ k: 'B', label: TRIP.planB[day.id].label || '악천후' });
   const v = TRIP.variants && TRIP.variants[day.id];
   if (v) Object.keys(v).forEach(k => out.push({ k, label: v[k].label }));
+  if (TRIP.planB && TRIP.planB[day.id]) out.push({ k: 'B', label: TRIP.planB[day.id].label || '악천후' });
   return out.length > 2 ? out : [];
 }
 function planInfo(day) {

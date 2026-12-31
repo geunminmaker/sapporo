@@ -105,7 +105,7 @@ document.addEventListener('click', e => {
   if (t.dataset.go) { e.preventDefault(); closeSheet(); go(t.dataset.go, t.dataset.arg); }
 });
 
-/* ---------- 엔화 옆에 원화(앱 환율, 기본 ¥100 = 825원) 작게 붙이기 ----------
+/* ---------- 엔화 옆에 원화(앱 환율, 기본 ¥100 = 819원) 작게 붙이기 ----------
    화면에 나온 '¥숫자'(범위 '¥7,500~8,900' 포함)를 찾아 바로 뒤에 (약 ○원)을 작게 넣어요.
    바로 뒤에 이미 원화가 적혀 있으면 건너뛰어요. */
 const KRW_PER_JPY = rate;

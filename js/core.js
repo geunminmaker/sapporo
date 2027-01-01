@@ -211,6 +211,22 @@ const costSum = () => {
   const rows = (P.later || []).map(r => ({ t: r.t, d: r.d, jpy: (r.jpy || 0) * r.n, krw: (r.krw != null ? r.krw : w(r.jpy)) * r.n })), later = rows.reduce((a, r) => a + r.krw, 0);
   return { pre, stay, days, later, rows, total: pre + stay + days + later };
 };
+/* 엑셀 결제내역과 같은 세 묶음: 결제완료 · 결제예정 · 예상. 항목마다 { t, d, krw } */
+const PREPAID_LATER_PLAN = r => /패스/.test(r.t); // 아직 안 샀지만 살 것 = 결제예정
+const costGroups = () => {
+  const P = window.PREPAID || {}, w = y => Math.round(y * rate), mk = (t, items) => ({ t, items, sum: items.reduce((a, x) => a + x.krw, 0) });
+  const done = (P.rows || []).map(r => ({ t: r.t, d: r.d + (r.n > 1 ? ' · ' + won(r.unit) + ' × ' + r.n + '명' : ''), krw: r.unit * r.n }));
+  const plan = [], est = [];
+  (window.STAYS || []).filter(s => !s.price.paid).forEach(s => plan.push({ t: s.name, d: '체크인 때 현장 결제 ' + yen(s.price.jpy), krw: w(s.price.jpy) }));
+  TRIP.days.forEach(d => dayCostRows(dayItems(d)).forEach(x => {
+    const it = { t: x.title, d: md(d.date) + ' ' + x.time + ' · ' + x.cat + ' · 2명 ' + yen(x.amt), krw: w(x.amt / 2) * 2 };
+    (/예약 완료/.test(x.title) || x.id === 'j3c' ? plan : est).push(it);
+  }));
+  (P.onsite || []).forEach(o => (o.jpy ? est : plan).push({ t: o.t, d: o.jpy ? '숙소 현장 결제 ' + yen(o.jpy) : '호텔 서비스 · 0원', krw: w(o.jpy) }));
+  (P.later || []).forEach(r => (PREPAID_LATER_PLAN(r) ? plan : est).push({ t: r.t, d: r.d + ' × ' + r.n + '명', krw: (r.krw != null ? r.krw : w(r.jpy)) * r.n }));
+  const g = [mk('결제완료', done), mk('결제예정', plan), mk('예상 (아직 안 정해진 추정)', est)];
+  return { g, total: g.reduce((a, x) => a + x.sum, 0) };
+};
 const expOf = date => S.exp.filter(e => !date || e.d === date);
 const expSum = date => expOf(date).reduce((a, e) => a + (e.jpy || 0), 0);
 

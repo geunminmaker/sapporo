@@ -21,7 +21,7 @@ async function evBytes(it, key) {
 const evUrl = b => URL.createObjectURL(new Blob([b], { type: 'image/jpeg' }));
 function evCardHtml() {
   return '<section class="card" id="evCard"><div class="card-h"><h2>🧾 결제 증빙 사진</h2></div>' +
-    (aiKey() ? '<p class="desc">항공권·좌석·숙소·전세탕·셔틀 예약 화면 캡처예요. 이 휴대폰처럼 초대 링크로 연결된 휴대폰에서만 열려요.</p><div class="row wide"><button class="btn pri" id="evOpen">증빙 사진 보기</button></div><div id="evBox"></div>'
+    (aiKey() ? '<p class="desc">항공권·좌석·숙소·전세탕·셔틀·카레·카파 라이너·JR 패스·보험 약관까지 근민이 보낸 캡처를 모두 모았어요(카드 정보가 보이는 사진은 빼 두었어요). 이 휴대폰처럼 초대 링크로 연결된 휴대폰에서만 열려요.</p><div class="row wide"><button class="btn pri" id="evOpen">증빙 사진 보기</button></div><div id="evBox"></div>'
       : '<p class="desc">예약번호·여권 이름이 들어 있어서 잠가 두었어요. 근민이 보낸 <b>초대 링크</b>로 연 휴대폰에서만 볼 수 있어요.</p>') + '</section>';
 }
 async function evOpen(btn) {

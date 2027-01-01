@@ -110,7 +110,7 @@ document.addEventListener('click', e => {
    바로 뒤에 이미 원화가 적혀 있으면 건너뛰어요. */
 const KRW_PER_JPY = rate;
 const YEN_RE = /¥\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\s*[~〜]\s*¥?\s?(\d{1,3}(?:,\d{3})+|\d+))?/g;
-const krwOf = s => Math.round(+s.replace(/,/g, '') * KRW_PER_JPY / 10) * 10;
+const krwOf = s => Math.round(+s.replace(/,/g, '') * KRW_PER_JPY);
 const krwTxt = n => n.toLocaleString('ko-KR') + '원';
 const SKIP_TAGS = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE)$/;
 function followingText(node, from) {

@@ -80,7 +80,7 @@ function tripDoc() {
   L.push('- 수하물: ' + PREPAID.baggage);
   L.push('', '# 미리 결제한 금액 (원, ' + PREPAID.asOf + ' 기준, 합계 ' + prepaidTotal() + '원)');
   PREPAID.rows.forEach(r => L.push('- ' + r.t + ' (' + r.d + '): ' + r.unit + ' × ' + r.n + '명'));
-  L.push('- 여행자보험(실속형) 주요 보장: ' + PREPAID.insurance.map(x => x.join(' ')).join(' / '));
+  L.push('- 여행자보험(실속형) 주요 보장: ' + PREPAID.insurance.map(x => x.join(' ')).join(' / ') + ' / 지연·결항: ' + PREPAID.insuranceDelay.join(' '));
   L.push('', '# 날짜별 일정 (현재 앱에 적용된 버전. 시각은 일본 시간)');
   TRIP.days.forEach((d, i) => {
     const pi = planInfo(d);
@@ -114,7 +114,8 @@ function liveDoc() {
   Object.keys(WHO).filter(k => !shared[k]).forEach(k => { if (sl.length) L.push('- ' + WHO[k] + '의 실제 위치: 아직 공유된 적 없음 (' + WHO[k] + ' 휴대폰에서 위치 공유를 켜야 함)'); });
   if (sl.length === 2) L.push('- 두 사람 사이 직선거리: 약 ' + distKm(sl[0].lat, sl[0].lon, sl[1].lat, sl[1].lon).toFixed(2) + 'km (떨어져 있으면 각자 위치를 따로 알려 줄 것)');
   if (!sl.length) L.push('- 실제 위치 공유: 아직 올라온 위치 없음 (근민·호원이 앱에서 위치 공유를 켜고 앱을 열어야 올라옴)');
-  L.push('- 환율: 앱 계산 기준 ' + fxTxt() + ' (사용자 지정) · 실시간 ¥100 = ' + Math.round(liveRate * 100) + '원' + (rateLive ? '' : ' (기본값)'));
+  L.push('- 환율: 앱 계산 기준 ' + fxTxt() + ' (사용자 지정)');
+  { const c = costSum(); L.push('- 전체 경비(2인): ' + won(c.total) + ' = 미리 결제 ' + won(c.pre) + ' + 숙소 현장 ' + won(c.stay) + ' + 날짜별 현지 예상 ' + won(c.days) + ' + JR 패스·eSIM·쇼핑 ' + won(c.later)); }
   if (S.exp.length) L.push('- 현지 지출 기록: 총 ¥' + expSum() + ' (' + S.exp.length + '건). 최근: ' + S.exp.slice(-8).map(e => e.d.slice(5) + ' ' + (e.t || e.cat) + ' ¥' + e.jpy + ' ' + (e.who || '')).join(', '));
   const due = dueLeft(); if (ph === 'before' && due.length) L.push('- 아직 안 한 출발 전 할 일: ' + due.map(x => x.t + '(~' + x.d.slice(5) + ')').join(' / '));
   const fav = Object.keys(S.fav).map(id => (placeById(id) || {}).title).filter(Boolean); if (fav.length) L.push('- 찜한 곳: ' + fav.join(', '));

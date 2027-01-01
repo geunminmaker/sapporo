@@ -89,7 +89,7 @@ function tripDoc() {
     const raw = d.items.filter(x => x.options && x.options.length > 1);
     raw.forEach(x => L.push('  · "' + x.title + '" 후보 가게: ' + x.options.map((o, k) => o.name + (o.hours ? ' [' + hoursText(o.hours) + ']' : '') + (o.note ? ' — ' + o.note : '')).join(' || ')));
     const alts = [];
-    if (TRIP.planB[d.id] && planOf(d) !== 'B') alts.push(['악천후 대체 일정(Plan B)', TRIP.planB[d.id], 'B']);
+    if (TRIP.planB[d.id] && planOf(d) !== 'B') alts.push(['악천후 대체 일정(' + (TRIP.planB[d.id].label || 'Plan B') + ')', TRIP.planB[d.id], 'B']);
     Object.entries((TRIP.variants || {})[d.id] || {}).forEach(([k, v]) => { if (planOf(d) !== k) alts.push([v.label + ' 버전', v, k]); });
     if (planOf(d) !== 'A') alts.push(['기본 일정', { items: d.items, why: '' }, 'A']);
     alts.forEach(([name, v, k]) => { L.push('### ' + (i + 1) + '일차 다른 선택지: ' + name + (v.why ? ' — ' + v.why : '')); dayItems(d, k).forEach(it => L.push(itemLine(it, false))); });

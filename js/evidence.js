@@ -40,7 +40,7 @@ async function evOpen(btn) {
 document.addEventListener('click', e => {
   let b;
   if ((b = e.target.closest('#evOpen'))) return evOpen(b);
-  if ((b = e.target.closest('[data-evbig]'))) openSheet('<h2>' + esc(b.dataset.evt) + '</h2><img class="evbig" src="' + b.dataset.evbig + '" alt="">');
+  if ((b = e.target.closest('[data-evbig]'))) openSheet('<h2>' + esc(b.dataset.evt) + '</h2><img class="evbig" src="' + b.dataset.evbig + '" alt="">' + (b.dataset.evback ? '<div class="row wide"><button class="btn" data-open="' + esc(b.dataset.evback) + '">← 일정으로 돌아가기</button></div>' : ''));
 });
 /* 엑셀 받기에 '증빙' 시트로 붙이기 (풀 수 있을 때만) */
 async function evAddSheet(wb) {

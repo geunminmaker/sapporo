@@ -78,6 +78,11 @@ function verifyHtml(v, what) {
   const src = (v.src || []).map(([n, u]) => u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>' : esc(n)).join(' · ');
   return '<p class="chk ' + (v.ok ? 'ok' : 'no') + '">' + (v.ok ? '✔ ' + what + ': 확인됨 (' + md(v.d) + ')' : '⚠ ' + what + ': 일부만 확인 (' + md(v.d) + ')') + (v.note ? '<br>' + esc(v.note) + '' : '') + (src ? '<br><small>출처: ' + src + '</small>' : '') + '</p>';
 }
+/* 예약 화면 캡처 (how.js의 TICKETS) */
+function ticketHtml(it) {
+  const k = (window.TICKETS || {})[it.id]; if (!k) return '';
+  return '<section class="box"><h3>🎫 ' + esc(k.t) + '</h3><dl class="kv">' + k.rows.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl><div class="row wide"><a class="btn pri" target="_blank" rel="noopener" href="' + esc(k.url) + '">승차권 열기</a></div><p class="hint">' + esc(k.note) + '</p><div class="evgrid">' + k.imgs.map(([t, f]) => '<button class="evth" data-evbig="' + esc(f) + '" data-evt="' + esc(t) + '" data-evback="' + esc(it.id) + '"><img src="' + esc(f) + '" alt="" loading="lazy"><span>' + esc(t) + '</span></button>').join('') + '</div></section>';
+}
 function rideHtml(it, day) {
   const r = it.ride; if (!r) return '';
   const isToday = day.date === jstDate(), from = isToday ? Math.max(jstMin(), toMin(it.time) - 30) : toMin(it.time), deps = nextDeps(r, from, 4);
@@ -86,8 +91,11 @@ function rideHtml(it, day) {
   if (r.from && r.to) rows.push(['구간', r.from.name + ' → ' + r.to.name]);
   if (r.min) rows.push(['걸리는 시간', '약 ' + dur(r.min) + ' (도착 ' + fmt(toMin(it.time) + r.min) + '쯤)']);
   if (r.fare) rows.push(['요금 (1인)', r.fare]);
-  if (r.platform) rows.push(['타는 곳', r.platform]);
+  const hw = (window.HOW || {})[it.id] || {}, pf = hw.p || r.platform;
+  if (pf) rows.push(['타는 곳', pf]);
   let h = '<section class="box"><h3>이동 정보</h3><dl class="kv">' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+  if (hw.how) h += '<h4 class="how-h">가는 길 · 타는 법</h4><ol class="how">' + hw.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+  if (hw.links) h += '<div class="row wide">' + hw.links.map(([n, u], i) => '<a class="btn' + (i ? '' : ' pri') + '" target="_blank" rel="noopener" href="' + esc(u) + '">' + esc(n) + '</a>').join('') + '</div>';
   h += verifyHtml(r.v, '시각·요금');
   const jk = jrKeysOfLine(r.line); if (jk.length) h += '<h4 class="jr-h">JR 공식 운행정보 (실시간)</h4>' + jrBlockHtml(day, jk);
   if (deps.length) h += '<p class="deps"><small>' + (isToday ? '다음 출발' : '예정 시각 근처 출발') + ' (확인된 시각표 기준 · ' + md(r.v.d) + ')</small>' + deps.map((d, i) => '<b class="' + (i ? '' : 'first') + '">' + fmt(d) + (isToday && !i ? ' <em>' + dur(d - jstMin()) + ' 뒤</em>' : '') + '</b>').join('') + '</p>';
@@ -118,7 +126,7 @@ function openItem(id) {
   const flt = it.type === 'flight' && /([A-Z]{2})(\d{3,4})/.exec(it.sub + ' ' + it.title);
   h += actionRow(it, flt ? '<a class="act" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + flt[0] + '+운항"><i>🛫</i>실시간<br>운항</a>' : '');
   if (it.type === 'hotel' && window.STAYS && !it.mine) h += '<div class="row wide"><button class="btn pri" data-go="more" data-arg="stay"' + (it.stay ? ' data-stay="' + it.stay + '"' : '') + '>🏨 우리 숙소 정보 보기</button></div>';
-  h += rideHtml(it, day);
+  h += ticketHtml(it) + rideHtml(it, day);
   if (raw && raw.options && raw.options.length > 1) h += '<section class="box"><h3>가게 후보 · 눌러서 바꾸기</h3><div class="opts">' + raw.options.map((o, i) => { const s = o.hours ? openState(o.hours, toMin(it.time), day.date) : null, c = (window.COST || {})[raw.id + '#' + i]; return '<button data-opt="' + i + '" class="' + (i === (it.optIdx || 0) ? 'on' : '') + '"><b>' + esc(o.name) + '</b>' + (o.note && i !== (it.optIdx || 0) ? '<span class="nt">' + esc(o.note) + '</span>' : '') + '<span class="chips">' + (s ? chip(esc(s.txt), s.open ? 'ok' : 'no') : '') + (c ? chip('1인 ' + yen(c)) : '') + '</span></button>'; }).join('') + '</div></section>';
   if (it.tips && it.tips.length) h += '<section class="box"><h3>꿀팁</h3><ul class="tips">' + it.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>';
   h += phrasesHtml(it);

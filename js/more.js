@@ -59,7 +59,7 @@ function walletHtml() {
   const pre = prepaidTotal(), est = TRIP.days.reduce((a, d) => a + dayEstimate(d), 0), spent = expSum(), st = settle();
   let h = backBar('지갑');
   h += '<section class="card"><div class="card-h"><h2>환율 계산기</h2><span class="muted">' + fxTxt() + '</span></div><div class="fx"><label><span>엔 ¥</span><input id="fxY" type="number" inputmode="numeric" placeholder="1000"></label><span class="eq">=</span><label><span>원 ₩</span><input id="fxW" type="number" inputmode="numeric" placeholder="' + Math.round(rate * 1000) + '"></label></div><p class="hint">' + fxTxt() + '으로 계산해요.</p>' +
-    '<div class="fxset"><b>앱 전체 환율</b><p class="desc">앱의 모든 원화 금액은 이 값으로 계산해요. 바꾸면 전부 한 번에 바뀌어요.</p><form id="fxForm" class="inl"><span>¥100 =</span><input name="fx" type="number" inputmode="decimal" step="0.1" min="100" max="3000" value="' + Math.round(rate * 1000) / 10 + '" required><span>원</span><button class="btn pri">적용</button></form><div class="row wide">' + (S.ui.fx100 ? '<button class="btn" id="fxReset">기본값 819원으로</button>' : '') + '</div></div>' +
+    '<div class="fxset"><b>앱 전체 환율</b><p class="desc">앱의 모든 원화 금액은 이 값으로 계산해요. 바꾸면 전부 한 번에 바뀌어요.</p><form id="fxForm" class="inl"><span>¥100 =</span><input name="fx" type="number" inputmode="decimal" step="0.1" min="100" max="3000" value="' + Math.round(rate * 1000) / 10 + '" required><span>원</span><button class="btn pri">적용</button></form><div class="row wide">' + (S.ui.fx100 ? '<button class="btn" id="fxReset">기본값 820원으로</button>' : '') + '</div></div>' +
     '</section>';
 
   const ons = stayOnsiteJpy() + ONSITE_EXTRA_JPY, cs = costSum();

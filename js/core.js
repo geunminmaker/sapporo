@@ -203,6 +203,7 @@ let liveRate = cache.get('fx') || rate; // 환율 계산기만 실시간 값(liv
 const EXCAT = t => t === 'food' ? '식비' : t === 'dessert' ? '디저트·간식' : (isMove(t) || t === 'hotel') ? '교통' : /sight|activity|onsen/.test(t) ? '입장료·체험' : t === 'shop' ? '쇼핑' : '기타';
 const dayCostRows = items => items.filter(it => it.cost > 0).map(it => ({ id: it.id, time: it.time, title: it.title.replace(/^(점심|저녁|간식|야식|디저트(·쇼핑)?)\s*:\s*/, ''), place: it.place, cat: EXCAT(it.type), amt: it.cost * 2 }));
 const dayEstimate = day => dayCostRows(dayItems(day)).reduce((a, r) => a + r.amt, 0);
+if (window.PREPAID) PREPAID.rows.forEach(r => { if (r.jpy) r.unit = Math.round(r.jpy * rate); }); // 엔화로 낸 것은 앱 환율을 따라요(엑셀과 같음)
 const prepaidTotal = () => (window.PREPAID ? PREPAID.rows.reduce((a, r) => a + r.unit * r.n, 0) : 0);
 /* 전체 경비(원). 엑셀 결제내역과 같은 방식: 1인 금액을 원으로 반올림한 뒤 × 2 */
 const costSum = () => {

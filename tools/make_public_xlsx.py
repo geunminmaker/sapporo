@@ -16,6 +16,9 @@ SUBS = [
     (re.compile(r'\b\d{3}-\d{7,}\b'), HIDE),                       # 전자항공권 번호
     (re.compile(r'\b[0-9A-Z]*\d{8,}[0-9A-Z]*\b'), HIDE),           # 긴 예약번호
     (re.compile(r'\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6}\b'), HIDE),  # 항공사 PNR
+    (re.compile(r'\b[A-Z]{2}\d{4,}\b'), HIDE),                   # 접수 ID·증권번호
+    (re.compile(r'[•·*]{2,}\s*\d{4}\b'), ''),                     # 카드 끝 4자리
+    (re.compile(r'야마우치(\s*켄지)?'), '(호텔 직원)'),
     (re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+'), HIDE),
     (re.compile(r'\b0\d{1,2}-\d{3,4}-\d{4}\b'), HIDE),
     (re.compile(r'\b[A-Za-z]{2,4}\s*/\s*(GEUNMIN|HOWON)\b', re.I), lambda m: '근민' if m.group(1).upper() == 'GEUNMIN' else '호원'),

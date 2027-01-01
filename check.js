@@ -23,6 +23,9 @@ window.CHECK = {
   /* 같은 장소를 다른 일정(플랜 B·변형)에서 다시 쓰는 항목은 같은 확인 기록을 써요 */
   alias: { j4f: 'p_hitsuji', b4s: 'j4b', o4s: 'j4b', b4b: 'p_clock', b4f: 'p_kinotoya', b4g: 'p_t38', b4h: 'p_garaku', b4i: 'p_aoao', l3g: 'd3h', t3c: 'd3d', b3c: 'p_shiroi', b3d: 'p_beergarden', b3f: 'p_factory', b3g: 'p_rokkatei', b4d: 'p_keyaki', o4e: 'p_kitaichi', o4f: 'p_letao', o4g: 'p_orgel' },
   hours: {
+    h4b: { ok: true, d: '2027-01-02', note: '스노파크 2027은 1/8(금)~3/7(일) 10:00~15:00, 어른 ¥1,000. 입장료만으로 튜브 썰매 가능, 예약은 유료 눈 조각 체험만 필요. 1/2 기준 아직 시작 전이고, 전망대 공지에 1/26 휴업 안내는 없어요.', src: [['히쓰지가오카 스노파크 공식', 'https://www.hitsujigaoka.jp/snowpark/'], ['히쓰지가오카 전망대 공지', 'https://www.hitsujigaoka.jp/information/']] },
+    t4b: { ok: true, d: '2027-01-02', note: '2026.12.23부터 영업 중. 100m 튜브 썰매 2코스 운영, 200m 코스는 여는 날짜 미정. 입장·튜브 무료.', src: [['다키노 공원 공식', 'https://takinopark.com/en/'], ['홋카이도 미치나비 (2026.12.24)', 'https://hokkaido-michi-navi.com/takino-snow-world-family-access/']] },
+    m4b: { ok: true, d: '2027-01-02', note: '썰매 대여 1개 ¥600(3시간까지), 10:00~16:00, 월요일 휴무, 신분증 필요. 2026년 12월 중순~2027년 3월 하순, 눈 상태에 따라 달라져요.', src: [['모에레누마 공원 대여 안내', 'https://moerenumapark.jp/rental_goods/']] },
     d1g: { ok: true, d: '2026-12-02', note: 'TV탑 전망대 9:00~22:00, 마지막 입장 21:50, 어른 ¥1,200. 설비 점검일은 쉬어요.', src: [['삿포로 관광협회 TV탑', 'https://www.sapporo.travel/find/facility/sapporo_tv_tower/'], ['워커플러스 (2026.4)', 'https://www.walkerplus.com/spot/ar0101s03872/price.html']] },
     p_tvtower: { ok: true, d: '2026-12-02', note: '9:00~22:00, 마지막 입장 21:50, 어른 ¥1,200. 설비 점검일은 쉬어요.', src: [['삿포로 관광협회 TV탑', 'https://www.sapporo.travel/find/facility/sapporo_tv_tower/'], ['워커플러스 (2026.4)', 'https://www.walkerplus.com/spot/ar0101s03872/price.html']] },
     d2g: { ok: true, d: '2026-12-02', note: '2027.1.20(수)~2.28(일), 18:00~21:30 (마지막 입장 21:15), 무료. 조잔케이 신사 구역은 숙박객만.', src: [['삿포로 관광협회 유키토로 2027 (2026.10.28)', 'https://www.sapporo.travel/news/yukitouro2027/']] },
